@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Arctic terrain tiles. Copyright (c) 2026 Jeff (ledlogic). MIT License, see LICENSE.txt -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arctic terrain tiles</title>
+<meta name="claude:search" content="A browser designer for printable arctic ice terrain tiles for tabletop gaming. It generates white snowfield tiles with soft blue-gray topographic contour lines, crevasses and linear ice cracks, with matched edges so tiles can be shuffled, flipped and rotated. Like a topo map generator or terrain tile maker, with true-size PDF export for inkjet printing.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<aside>
+  <h1>Arctic terrain tiles</h1>
+  <p class="sub">Matched-edge ice sheet tiles with contours and cracks, printed at true size.</p>
+  <div id="controls"></div>
+  <div id="printInfo"></div>
+  <details open>
+    <summary>Export and print</summary>
+    <div class="btns">
+      <button class="pri" id="pdfPatterns">PDF: each pattern once</button>
+      <button id="pdfGrid">PDF: every grid tile</button>
+      <button id="pdfSel">PDF: selected tile</button>
+      <button id="pngSel">PNG: selected tile</button>
+    </div>
+    <div class="help"><p>Print the PDF at <b>Actual size</b> (100%, not Fit to page). The picture is exactly tile size; trim on the marks. Large tiles are split across sheets: trim each sheet at its join marks and butt them together on the board.</p></div>
+    <div class="btns"><button id="saveJson">Save layout</button><button id="loadJson">Load layout</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+  </details>
+  <details>
+    <summary>Reading the tile labels</summary>
+    <div class="help">
+      <p>The letter is the pattern: A, B, C and so on are the unique terrain patterns shown in the strip under the map, and tiles with the same letter share the same terrain.</p>
+      <p>The code after it is how that copy is placed: no code is upright, FH is flipped left to right, FV is flipped top to bottom, R180 is turned 180°, and R90 or R270 (square tiles only) are quarter turns. In a physical set, "back" means you're using the mirrored side.</p>
+      <p>A ~ means the channel crosses that tile, so it carries map-specific terrain.</p>
+    </div>
+  </details>
+  <details>
+    <summary>How the edges match</summary>
+    <div class="help">
+      <p>Every tile edge follows one shared elevation profile: one for the long edges, one for the short edges. Both profiles are mirror symmetric, so a contour leaving one tile enters its neighbour at the same height and position, even after a flip or a 180° turn. Square tiles can also turn 90°.</p>
+      <p>Inside the match band the terrain eases into that profile with zero slope across the seam, so contours cross seams cleanly. The interior is free, so every pattern looks different. Cracks stay inside each tile.</p>
+      <p>Physical set: each printed tile is used once, so Shuffle gives a new arrangement of the same cardboard. A printed tile can only turn 180°. Turn on mirrored backs and glue the mirrored print to the reverse (flip the board left to right first) to allow flips too.</p>
+      <p>Different tile sizes don't share edge profiles, so build each map from one size.</p>
+      <p>The channel is routed across the whole map and carved into the terrain, running downhill, so contours bend into V shapes pointing upstream where they cross it. It's tied to the current layout: shuffling keeps the route and re-carves whatever tiles now lie under it, and the tiles it crosses are specific to that map.</p>
+    </div>
+  </details>
+  <p class="sub" style="margin-top:14px">MIT License, © 2026 Jeff (ledlogic). <a href="LICENSE.txt">License</a></p>
+</aside>
+
+<main>
+  <div id="top">
+    <button class="pri" id="newMap">New map</button>
+    <button id="shuffle">Shuffle layout</button>
+    <label>Seed <input id="seed" type="number" inputmode="numeric"></label>
+    <span id="status"></span>
+  </div>
+  <div id="stage"><canvas id="view" aria-label="Tile grid preview"></canvas></div>
+  <div id="selbar">
+    <span id="selinfo">Click a tile to edit it</span>
+    <label>Pattern <select id="selPat"></select></label>
+    <button data-x="fh" title="Shortcut H">Flip H</button>
+    <button data-x="fv" title="Shortcut V">Flip V</button>
+    <button data-x="rot" id="rotBtn" title="Shortcut R">Rotate 180°</button>
+    <button data-x="reset">Upright</button>
+    <button id="regen">New terrain for this pattern</button>
+    <span id="selnote"></span>
+  </div>
+  <div id="lib"></div>
+</main>
+
+<script src="js/settings.js"></script>
+<script src="js/noise.js"></script>
+<script src="js/edges.js"></script>
+<script src="js/patterns.js"></script>
+<script src="js/contours.js"></script>
+<script src="js/transforms.js"></script>
+<script src="js/channel.js"></script>
+<script src="js/drawing.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/files.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/events.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
