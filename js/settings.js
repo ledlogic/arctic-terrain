@@ -2,7 +2,7 @@
 /* settings */
 
 // app version: bump with every change and add a matching entry under Versions in README.md
-const APP_VERSION='0.9.5';
+const APP_VERSION='0.9.6';
 // lengths are stored in metres; shown in metres (Traveller) or feet (Pathfinder)
 const FT=0.3048;
 function uf(){return S.units==='ft'?1/FT:1}
@@ -77,6 +77,7 @@ const CTRL=[
   {k:'chanWave',l:'Meander length',t:'range',min:4,max:30,step:0.5,mOnly:1,a:'draw'},
   {k:'chanTint',l:'Floor tint',t:'range',min:0,max:1,step:0.01,a:'draw'},
   {k:'chanBands',l:'Flow bands (or braids)',t:'range',min:0,max:12,step:1,a:'draw'},
+  {k:'chanCrev',l:'Channel crevasses',t:'range',min:0,max:3,step:0.05,u:'x',a:'draw'},
   {k:'showChanEnds',l:'Show channel ends (drag to move)',t:'check',a:'info'},
   {k:'chanNew',l:'New channel route',t:'btn'},
   {k:'chanInfo',t:'note'}]},

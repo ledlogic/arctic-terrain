@@ -330,6 +330,10 @@ The scripts are plain (non-module) scripts that share top-level names, so the lo
 
 The current version is shown at the foot of the side panel, written into every saved terrain file (`appVersion`) and printed in each PDF page's margin label. Each change bumps the version and adds an entry here.
 
+### 0.9.6 (2026-12-12)
+
+- Channel crevasses slider is back in the Channel section (0 to 3x; 0 removes the short crevasses across the channel floor).
+
 ### 0.9.5 (2026-12-12)
 
 - The tile label guide moved from the Tile labels button beside the map to a "Reading the tile labels" info panel in the Tiles section.
