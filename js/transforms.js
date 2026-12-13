@@ -1,4 +1,4 @@
-/* Arctic terrain tiles. Copyright (c) 2026 Jeff (ledlogic). MIT License, see LICENSE.txt */
+/* Arctic terrain tiles. Copyright (c) 2026 Jeff Conrad. MIT License, see LICENSE */
 /* transforms */
 
 const M={I:[1,0,0,1],FH:[-1,0,0,1],FV:[1,0,0,-1],R180:[-1,0,0,-1],R90:[0,-1,1,0],R270:[0,1,-1,0],T1:[0,1,1,0],T2:[0,-1,-1,0]};

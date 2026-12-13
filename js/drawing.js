@@ -1,4 +1,4 @@
-/* Arctic terrain tiles. Copyright (c) 2026 Jeff (ledlogic). MIT License, see LICENSE.txt */
+/* Arctic terrain tiles. Copyright (c) 2026 Jeff Conrad. MIT License, see LICENSE */
 /* drawing */
 
 let _grain,_grainC;function grain(){if(_grain&&_grainC===S.contourColor)return _grain;_grainC=S.contourColor;const gc=hexRgb(S.contourColor);const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d'),d=x.createImageData(192,192),r=makeRng(7);

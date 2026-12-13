@@ -1,4 +1,4 @@
-/* Arctic terrain tiles. Copyright (c) 2026 Jeff (ledlogic). MIT License, see LICENSE.txt */
+/* Arctic terrain tiles. Copyright (c) 2026 Jeff Conrad. MIT License, see LICENSE */
 /* slope statistics */
 
 // Speight natural-log slope classes (Australian Soil and Land Survey Field Handbook), in degrees,

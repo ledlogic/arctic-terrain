@@ -1,4 +1,4 @@
-/* Arctic terrain tiles. Copyright (c) 2026 Jeff (ledlogic). MIT License, see LICENSE.txt */
+/* Arctic terrain tiles. Copyright (c) 2026 Jeff Conrad. MIT License, see LICENSE */
 /* channel across the whole map */
 
 let CH=null,genV=0;

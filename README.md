@@ -44,7 +44,7 @@ Reset all, in the Map section, puts every setting back to its default, removes a
 
 ## Side panel
 
-Open all and Close all, under the title, open or close every section at once. Each section starts with a one-line description in small italics. From top to bottom: Map (New map, Reset all, Seed, Save and Load terrain, Map name and Preset), Theme, Tiles, Grid, Elevations, Pins, Topography Engine, Channel, Elevation Normalization/Denormalization (adjustment lines), Crevices, Statistics, then Print and export at the bottom (print settings, export buttons, and the layered print estimate under its own heading). Longer how-to notes (corner elevations, pins, the channel, lines, crevasse angles, tile selection, slope classes and printing at true size) sit in small collapsible info panels with an ⓘ icon, right after the section's description. The tile label guide opens from the Tile labels button in the bottom-left corner of the map.
+Open all and Close all, under the title, open or close every section at once. Each section starts with a one-line description in small italics. From top to bottom: Map (New map, Reset all, Seed, Save and Load terrain, Hover info, Map name and Preset), Theme, Tiles, Grid, Elevations, Pins, Topography Engine, Channel, Elevation Normalization/Denormalization (adjustment lines), Crevices, Statistics, then Print and export at the bottom (print settings, export buttons, and the layered print estimate under its own heading). Longer how-to notes (tile labels, tile selection, corner elevations, pins, the channel, lines, crevasse angles, slope classes and printing at true size) sit in small collapsible info panels with an ⓘ icon, right after the section's description.
 
 ## Map name
 
@@ -62,7 +62,7 @@ The grid is continuous: lines fall at whole squares from the map's top-left corn
 
 ## Position readout
 
-As you move the pointer over the map, a small box beside it shows the name of the tile you're over, then x and y in metres, measured from the map's top-left corner with y running down the page, and z, the ground elevation in metres above mean level (AML) at that spot (including the channel, adjustment lines, corner elevations and pins, so it agrees with the contours). Beside x and y, in brackets, is the same position in inches on the printed map. It is on screen only, and the Hover info checkbox next to the scale bar in the bottom-left corner turns it on or off.
+As you move the pointer over the map, a small box beside it shows the name of the tile you're over, then x and y in metres, measured from the map's top-left corner with y running down the page, and z, the ground elevation in metres above mean level (AML) at that spot (including the channel, adjustment lines, corner elevations and pins, so it agrees with the contours). Beside x and y, in brackets, is the same position in inches on the printed map. It is on screen only, and the Hover info checkbox at the top of the Map section turns it on or off.
 
 ## Scale bar
 
@@ -242,7 +242,7 @@ In the Crevices section, set gameplay crevasses per tile (0 to 4) and their widt
 
 ## Tile labels
 
-The same guide is on the page: click Tile labels in the bottom-left corner of the map to open it beside the map, and close it with its × button or Esc.
+The same guide is on the page, in the "Reading the tile labels" info panel in the Tiles section.
 
 Each tile is named by row and column, R2 C3 being the second row and third column from the top left. ~ means the channel crosses that tile, and | means an adjustment line reaches it.
 
@@ -301,7 +301,7 @@ The base width is set on a log scale from the length: `w = cap · 10^(−1.5 · 
 
 ```
 index.html        page structure
-LICENSE.txt       MIT license
+LICENSE           MIT license
 README.md         this file
 css/style.css     all styles
 js/               program code, loaded in this order:
@@ -329,6 +329,15 @@ The scripts are plain (non-module) scripts that share top-level names, so the lo
 ## Versions
 
 The current version is shown at the foot of the side panel, written into every saved terrain file (`appVersion`) and printed in each PDF page's margin label. Each change bumps the version and adds an entry here.
+
+### 0.9.5 (2026-12-12)
+
+- The tile label guide moved from the Tile labels button beside the map to a "Reading the tile labels" info panel in the Tiles section.
+- The Hover info checkbox moved from beside the scale bar to the top of the Map section.
+
+### 0.9.4 (2026-12-12)
+
+- License file is now `LICENSE` (MIT, copyright 2026 Jeff Conrad), replacing `LICENSE.txt`; copyright lines in the page and source files match it.
 
 ### 0.9.3 (2026-12-12)
 
@@ -438,4 +447,4 @@ https://github.com/ledlogic/arctic-terrain
 
 ## License
 
-MIT License, copyright (c) 2026 Jeff (ledlogic). See `LICENSE.txt`.
+MIT License, copyright (c) 2026 Jeff Conrad. See `LICENSE`.

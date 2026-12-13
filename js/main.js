@@ -1,4 +1,4 @@
-/* Arctic terrain tiles. Copyright (c) 2026 Jeff (ledlogic). MIT License, see LICENSE.txt */
+/* Arctic terrain tiles. Copyright (c) 2026 Jeff Conrad. MIT License, see LICENSE */
 /* start */
 
 buildControls();
@@ -15,12 +15,16 @@ $('#appVersion').textContent=APP_VERSION;
   fld.append($('#seed').closest('label'),hint);row.append($('#newMap'),$('#resetAll'),fld);$('#sec-map summary').after(row);
   // Save and Load terrain sit under the map controls
   row.after($('#fileBtns'))}
+ // Hover info sits at the top of the Map section, under the map controls
+ {const t=$('#infotoggle');t.removeAttribute('id');t.className='chk';t.id='infotoggle';$('#fileBtns').after(t)}
+ // the tile-label guide is an info panel in Tiles
+ $('#sec-tiles').appendChild($('#helpLabels'));
  // one Print and export section: print settings, sheets per tile, export buttons, then the layered print estimate
  {const pr=$('#sec-print-and-export'),ex=$('#exportSec'),lp=$('#sec-layered-print'),h=document.createElement('h3');
   pr.append($('#printInfo'));for(const el of[...ex.children])if(el.tagName!=='SUMMARY')pr.append(el);ex.remove();
   h.className='subh';h.textContent='Layered print';pr.append(h);for(const el of[...lp.children])if(el.tagName!=='SUMMARY')pr.append(el);lp.remove()}
  // one-sentence description under each section heading
- const DESC={'sec-map':'Name the map, pick a map preset, roll a new map, reset everything, type a seed to bring back a map you liked, or save and load the whole terrain as a file.',
+ const DESC={'sec-map':'Name the map, pick a map preset, roll a new map, reset everything, type a seed to bring back a map you liked, save or load the whole terrain, and turn hover info on or off.',
   'sec-theme':'Sets the paper, contour, crevice and shading colours and line weights for screen and print.',
   'sec-tiles':'Sets the tile size, the number of rows and columns, the game scale and how tiles are marked on screen.',
   'sec-grid':'Adds a thin printable square grid for movement and range, running unbroken across the whole map.',
@@ -39,8 +43,7 @@ $('#appVersion').textContent=APP_VERSION;
   const n=$('#'+id),d=document.createElement('details');d.className='info';d.innerHTML=`<summary>${ICO}${t}</summary><div class="help"></div>`;n.replaceWith(d);n.className='';d.querySelector('.help').appendChild(n)}
  // each section's info panels sit right after its italic description
  for(const sec of document.querySelectorAll('aside > details')){const d=sec.querySelector(':scope > .desc');if(!d)continue;let at=d;for(const inf of sec.querySelectorAll(':scope > details.info')){at.after(inf);at=inf}}
- // the tile-label guide lives in a pop-up beside the map instead of the side panel
- $('#labelsPanel').appendChild($('#helpLabels .help'));$('#helpLabels').remove()}
+}
 renderLineList();renderPinList();
 $('#c_selInfo').textContent='Click a tile on the map to select it; its border turns bright green and the status line above the map names it. A selected tile gets its own column in Statistics and can be exported alone with PDF: selected tile or PNG: selected tile. Click it again or press Esc to clear the selection.';
 $('#c_chanInfo').textContent='The channel is routed across the whole map and carved into the terrain, running downhill, so contours bend into V shapes pointing upstream where they cross it. It cuts through adjustment lines and pins, and the tiles it crosses are marked ~. Drag either square end along the map border to move it (+ is the high end, − the low end); each end is labelled with the channel floor elevation there. Choosing a route or New channel route sets random ends again.';

@@ -1,4 +1,4 @@
-/* Arctic terrain tiles. Copyright (c) 2026 Jeff (ledlogic). MIT License, see LICENSE.txt */
+/* Arctic terrain tiles. Copyright (c) 2026 Jeff Conrad. MIT License, see LICENSE */
 /* pattern generation */
 
 function blurGrid(a,nx,ny,passes){const t=new Float32Array(a.length);for(let p=0;p<passes;p++){

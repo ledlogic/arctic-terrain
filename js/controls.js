@@ -1,4 +1,4 @@
-/* Arctic terrain tiles. Copyright (c) 2026 Jeff (ledlogic). MIT License, see LICENSE.txt */
+/* Arctic terrain tiles. Copyright (c) 2026 Jeff Conrad. MIT License, see LICENSE */
 /* controls */
 
 function fmt(v){return Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):(+v).toFixed(2).replace(/0$/,'')}

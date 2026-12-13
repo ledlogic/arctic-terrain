@@ -1,4 +1,4 @@
-/* Arctic terrain tiles. Copyright (c) 2026 Jeff (ledlogic). MIT License, see LICENSE.txt */
+/* Arctic terrain tiles. Copyright (c) 2026 Jeff Conrad. MIT License, see LICENSE */
 /* events */
 
 $('#newMap').onclick=()=>newMap(Math.floor(Math.random()*1e9));
@@ -84,10 +84,6 @@ V.addEventListener('mousemove',e=>{const box=$('#hoverinfo');if(S.showInfo===fal
 V.addEventListener('mouseleave',()=>{$('#hoverinfo').hidden=true});
 $('#infoOn').onchange=e=>{S.showInfo=e.target.checked;if(!S.showInfo)$('#hoverinfo').hidden=true;saveState()};
 // Tile labels guide: a pop-up beside the map, opened from the bottom-left corner
-function labelsPanel(open){const p=$('#labelsPanel'),b=$('#labelsBtn');p.hidden=!open;b.setAttribute('aria-expanded',open);b.classList.toggle('on',open)}
-$('#labelsBtn').onclick=()=>labelsPanel($('#labelsPanel').hidden);
-$('#labelsClose').onclick=()=>{labelsPanel(false);$('#labelsBtn').focus()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#labelsPanel').hidden)labelsPanel(false)});
 // open or close every side-panel section at once (nested info blocks keep their own state)
 const panelSections=()=>[...document.querySelectorAll('aside details')].filter(d=>!d.classList.contains('info'));
 $('#openAll').onclick=()=>{for(const d of panelSections())d.open=true};

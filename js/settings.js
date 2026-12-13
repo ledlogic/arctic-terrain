@@ -1,8 +1,8 @@
-/* Arctic terrain tiles. Copyright (c) 2026 Jeff (ledlogic). MIT License, see LICENSE.txt */
+/* Arctic terrain tiles. Copyright (c) 2026 Jeff Conrad. MIT License, see LICENSE */
 /* settings */
 
 // app version: bump with every change and add a matching entry under Versions in README.md
-const APP_VERSION='0.9.3';
+const APP_VERSION='0.9.5';
 // lengths are stored in metres; shown in metres (Traveller) or feet (Pathfinder)
 const FT=0.3048;
 function uf(){return S.units==='ft'?1/FT:1}
