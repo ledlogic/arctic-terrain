@@ -62,7 +62,7 @@ The grid is continuous: lines fall at whole squares from the map's top-left corn
 
 ## Position readout
 
-As you move the pointer over the map, a small box beside it shows the name of the tile you're over, then x and y in metres, measured from the map's top-left corner with y running down the page, and z, the ground elevation in metres above mean level (AML) at that spot (including the channel, adjustment lines, corner elevations and pins, so it agrees with the contours). Beside x and y, in brackets, is the same position in inches on the printed map. It is on screen only, and the Hover info checkbox at the top of the Map section turns it on or off.
+As you move the pointer over the map, a small box beside it shows the name of the tile you're over, then x and y in metres, measured from the map's top-left corner with y running down the page, and z, the ground elevation in metres above mean level (AML) at that spot (including the channel, adjustment lines, corner elevations and pins, so it agrees with the contours). Beside x and y, in brackets, is the same position in inches on the printed map. When the pointer is within a few pixels of a contour line, that line and every other line at the same elevation across the whole map light up in orange, and the box adds the contour's elevation. It is on screen only, and the Hover info checkbox at the top of the Map section turns it on or off.
 
 ## Scale bar
 
@@ -335,6 +335,11 @@ The scripts are plain (non-module) scripts that share top-level names, so the lo
 ## Versions
 
 The current version is shown at the foot of the side panel, written into every saved terrain file (`appVersion`) and printed in each PDF page's margin label. Each change bumps the version and adds an entry here.
+
+### 1.0.0 (2026-12-13)
+
+- First 1.0 release.
+- Hovering near a contour highlights that line, and every line at the same elevation across the map, in orange; the hover box shows its elevation.
 
 ### 0.9.12 (2026-12-13)
 

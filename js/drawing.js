@@ -97,7 +97,7 @@ function drawScaleBar(ppi){
  box.setAttribute('aria-label',`Map scale: bar of ${lab(len)} ${S.units==='ft'?'feet':'metres'}; scale 1 to ${scaleRatio()}; contour interval ${lenTxt(S.interval)}`);
 }
 // screen only: the tiles plus the adjustment-line overlay, which never goes into exports
-function composeView(){const vc=$('#view');if(!view.off)return;const ctx=vc.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,vc.width,vc.height);ctx.drawImage(view.off,0,0);ctx.setTransform(view.dpr,0,0,view.dpr,0,0);drawCornerLabels(ctx);drawLineOverlay(ctx);drawChanEnds(ctx);drawPins(ctx)}
+function composeView(){const vc=$('#view');if(!view.off)return;const ctx=vc.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,vc.width,vc.height);ctx.drawImage(view.off,0,0);ctx.setTransform(view.dpr,0,0,view.dpr,0,0);if(typeof drawHL==='function')drawHL(ctx);drawCornerLabels(ctx);drawLineOverlay(ctx);drawChanEnds(ctx);drawPins(ctx)}
 // italic elevation labels at map corners set to an elevation (screen only, never printed)
 function drawCornerLabels(ctx){
  const MW=S.cols*S.tileW,MH=S.rows*S.tileH,cs=[['elevTL',0,0],['elevTR',MW,0],['elevBL',0,MH],['elevBR',MW,MH]].filter(c=>S[c[0]]!=null);if(!cs.length)return;

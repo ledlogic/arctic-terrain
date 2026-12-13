@@ -176,3 +176,7 @@ details.info .help{margin:2px 0 8px}
 #status{min-width:0;flex:1 1 auto;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lineLinks{flex-wrap:nowrap;overflow-x:auto;min-width:0}
 #mapTitle{flex:none}
+
+/* hover info: the highlighted contour's elevation, in the highlight orange */
+#hoverinfo .hlc{margin-top:2px;padding-top:3px;border-top:1px solid var(--line)}
+#hoverinfo .hlc b{width:auto;margin-right:5px;color:#d97800}

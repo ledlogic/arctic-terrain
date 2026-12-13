@@ -74,15 +74,29 @@ V.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});
 function groundAt(mx,my){const W=S.tileW,H=S.tileH,ci=clamp(Math.floor(mx/W),0,S.cols-1),ri=clamp(Math.floor(my/H),0,S.rows-1),idx=ri*S.cols+ci,c=L.cells[idx];if(!c)return null;
  const pl=getPlaced(c.p,c.m,idx),pat=patterns[c.p],fx=clamp((mx-ci*W)/pat.dx,0,pl.nx-1.001),fy=clamp((my-ri*H)/pat.dy,0,pl.ny-1.001),i=fx|0,j=fy|0,tx=fx-i,ty=fy-j,g=pl.g,n=pl.nx;
  return{z:(g[j*n+i]*(1-tx)+g[j*n+i+1]*tx)*(1-ty)+(g[(j+1)*n+i]*(1-tx)+g[(j+1)*n+i+1]*tx)*ty,idx}}
-V.addEventListener('mousemove',e=>{const box=$('#hoverinfo');if(S.showInfo===false||(PAN&&PAN.moved)){box.hidden=true;return}
- const[x,y]=evPt(e),p=fromScr(x,y),q=groundAt(p[0],p[1]);if(!q){box.hidden=true;return}
+// the contour line nearest the pointer (within 8 px on screen), as its elevation; null when no line is that close
+function contourAt(mx,my,idx){const W=S.tileW,H=S.tileH,c=L.cells[idx],pl=getPlaced(c.p,c.m,idx),lx=mx-(idx%S.cols)*W,ly=my-Math.floor(idx/S.cols)*H,thr=8/view.ppi;let best=null,bd=thr*thr;
+ for(const lv of pl.levels)for(const ln of lv.lines){if(!ln.bb){let a=1e9,b=1e9,cc=-1e9,d=-1e9;for(const p of ln.pts){a=Math.min(a,p[0]);b=Math.min(b,p[1]);cc=Math.max(cc,p[0]);d=Math.max(d,p[1])}ln.bb=[a,b,cc,d]}
+  if(lx<ln.bb[0]-thr||lx>ln.bb[2]+thr||ly<ln.bb[1]-thr||ly>ln.bb[3]+thr)continue;const P=ln.pts;
+  for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1],ex=b[0]-a[0],ey=b[1]-a[1],l2=ex*ex+ey*ey||1e-12,t=clamp(((lx-a[0])*ex+(ly-a[1])*ey)/l2,0,1),px=a[0]+ex*t-lx,py=a[1]+ey*t-ly,dd=px*px+py*py;if(dd<bd){bd=dd;best=lv.level}}}
+ return best}
+let HL=null;
+function setHL(v){if(v!==HL){HL=v;composeView()}}
+// every line at the highlighted elevation, across all tiles, in orange (screen only, never printed)
+function drawHL(ctx){if(HL==null)return;const W=S.tileW,H=S.tileH,ppi=view.ppi;ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+ L.cells.forEach((c,idx)=>{const pl=getPlaced(c.p,c.m,idx),ox=(idx%S.cols)*W,oy=Math.floor(idx/S.cols)*H;
+  for(const lv of pl.levels){if(Math.abs(lv.level-HL)>1e-6)continue;for(const ln of lv.lines){ctx.beginPath();ln.pts.forEach((p,i)=>{const x=(ox+p[0])*ppi,y=(oy+p[1])*ppi;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});if(ln.closed)ctx.closePath();
+   ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#f08a00';ctx.lineWidth=2.5;ctx.stroke()}}});ctx.restore()}
+V.addEventListener('mousemove',e=>{const box=$('#hoverinfo');if(S.showInfo===false||(PAN&&PAN.moved)){box.hidden=true;setHL(null);return}
+ const[x,y]=evPt(e),p=fromScr(x,y),q=groundAt(p[0],p[1]);if(!q){box.hidden=true;setHL(null);return}
+ setHL(LS.draw||PS.add?null:contourAt(p[0],p[1],q.idx));
  const m=v=>(Math.round(v*100)/100).toFixed(2);
- box.innerHTML=`<div class="tn2">${esc2(tileLabel(q.idx))}</div><div><b>x</b> ${m(p[0]*S.scale*uf())} ${un()} <span class="sub2">(${m(p[0])} in)</span></div><div><b>y</b> ${m(p[1]*S.scale*uf())} ${un()} <span class="sub2">(${m(p[1])} in)</span></div><div><b>z</b> ${m(q.z*uf())} ${un()} AML</div>`;
+ box.innerHTML=`<div class="tn2">${esc2(tileLabel(q.idx))}</div><div><b>x</b> ${m(p[0]*S.scale*uf())} ${un()} <span class="sub2">(${m(p[0])} in)</span></div><div><b>y</b> ${m(p[1]*S.scale*uf())} ${un()} <span class="sub2">(${m(p[1])} in)</span></div><div><b>z</b> ${m(q.z*uf())} ${un()} AML</div>`+(HL!=null?`<div class="hlc"><b>contour</b> ${elevNum(HL)} ${un()} AML</div>`:'');
  const wr=$('#stagewrap').getBoundingClientRect();box.hidden=false;let bx=e.clientX-wr.left+16,by=e.clientY-wr.top+16;
  if(bx+box.offsetWidth>wr.width-8)bx=e.clientX-wr.left-box.offsetWidth-12;if(by+box.offsetHeight>wr.height-8)by=e.clientY-wr.top-box.offsetHeight-12;
  box.style.left=bx+'px';box.style.top=by+'px'});
-V.addEventListener('mouseleave',()=>{$('#hoverinfo').hidden=true});
-$('#infoOn').onchange=e=>{S.showInfo=e.target.checked;if(!S.showInfo)$('#hoverinfo').hidden=true;saveState()};
+V.addEventListener('mouseleave',()=>{$('#hoverinfo').hidden=true;setHL(null)});
+$('#infoOn').onchange=e=>{S.showInfo=e.target.checked;if(!S.showInfo){$('#hoverinfo').hidden=true;setHL(null)}saveState()};
 // Tile labels guide: a pop-up beside the map, opened from the bottom-left corner
 // open or close every side-panel section at once (nested info blocks keep their own state)
 const panelSections=()=>[...document.querySelectorAll('aside details')].filter(d=>!d.classList.contains('info'));
