@@ -28,7 +28,7 @@ $('#appVersion').textContent=APP_VERSION;
   'sec-theme':'Sets the paper, contour, crevice and shading colours and line weights for screen and print.',
   'sec-tiles':'Sets the tile size, the number of rows and columns, the game scale and how tiles are marked on screen.',
   'sec-grid':'Adds a thin printable square grid for movement and range, running unbroken across the whole map.',
-  'sec-elevations':'Fixes the elevation above mean level at any map corner, raising, lowering or tilting the whole map to match.',
+  'sec-elevations':'Fixes the elevation above mean level at any map corner, raising, lowering or tilting the whole map to match, and labels the contours with their elevations.',
   pinsSec:'Pins exact elevations anywhere on the map, and the terrain bends smoothly to pass through them.',
   'sec-channel':'Carves a downhill ice-flow or dry-river channel across the map between two border points you can drag.',
   'sec-topography-engine':'Shapes the natural terrain: feature size, relief, contour spacing, wind drift and smoothness.',

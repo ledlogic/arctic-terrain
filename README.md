@@ -224,7 +224,7 @@ On letter paper, a 9.75 x 7.75 in tile fits one sheet and an 18.75 x 11.75 in ti
 
 ## Contour labels
 
-Check Elevation labels, at the bottom of the Theme section, to label every index (major) contour with its elevation above mean level, twice along each line, like a USGS map; the labels print too. Elevations always show one decimal (300.0, 301.5), or two when the value needs them (300.25). Each label reads from low to high: the top of the text faces uphill, so on some slopes a label is upside down when the map is held one way, which is how topographic maps do it.
+Check "Elevation labels on contours", in the Elevations section, to label every index (major) contour with its elevation above mean level, twice along each line, like a USGS map; the labels print too. Elevations always show one decimal (300.0, 301.5), or two when the value needs them (300.25). Each label reads from low to high: the top of the text faces uphill, so on some slopes a label is upside down when the map is held one way, which is how topographic maps do it.
 
 ## Theme
 
@@ -335,6 +335,10 @@ The scripts are plain (non-module) scripts that share top-level names, so the lo
 ## Versions
 
 The current version is shown at the foot of the side panel, written into every saved terrain file (`appVersion`) and printed in each PDF page's margin label. Each change bumps the version and adds an entry here.
+
+### 0.9.12 (2026-12-13)
+
+- Elevation labels moved from Theme to the Elevations section, as "Elevation labels on contours".
 
 ### 0.9.11 (2026-12-13)
 

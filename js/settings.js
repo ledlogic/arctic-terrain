@@ -2,7 +2,7 @@
 /* settings */
 
 // app version: bump with every change and add a matching entry under Versions in README.md
-const APP_VERSION='0.9.11';
+const APP_VERSION='0.9.12';
 // lengths are stored in metres; shown in metres (Traveller) or feet (Pathfinder)
 const FT=0.3048;
 function uf(){return S.units==='ft'?1/FT:1}
@@ -68,7 +68,8 @@ const CTRL=[
   {k:'elevTL',l:'Top left',lu:' AML',t:'numopt',min:-1000,max:9000,step:0.1,len:1,stepFt:0.1,a:'gen'},
   {k:'elevTR',l:'Top right',lu:' AML',t:'numopt',min:-1000,max:9000,step:0.1,len:1,stepFt:0.1,a:'gen'},
   {k:'elevBL',l:'Bottom left',lu:' AML',t:'numopt',min:-1000,max:9000,step:0.1,len:1,stepFt:0.1,a:'gen'},
-  {k:'elevBR',l:'Bottom right',lu:' AML',t:'numopt',min:-1000,max:9000,step:0.1,len:1,stepFt:0.1,a:'gen'}]},
+  {k:'elevBR',l:'Bottom right',lu:' AML',t:'numopt',min:-1000,max:9000,step:0.1,len:1,stepFt:0.1,a:'gen'},
+  {k:'labels',l:'Elevation labels on contours',t:'check',a:'draw'}]},
  {sec:'Channel',open:true,items:[
   {k:'channel',l:'Channel across the map',t:'check',a:'draw'},
   {k:'chanStyle',l:'Style',t:'select',opts:[['glacial','Ice flow (U-shaped)'],['dry','Dry river (V-shaped)']],a:'draw'},
@@ -117,8 +118,7 @@ const CTRL=[
   {k:'lineWeight',l:'Line weight',t:'range',min:0.3,max:3,step:0.05,u:'x',a:'draw'},
   {k:'shade',l:'Slope shading',t:'range',min:0,max:1,step:0.01,a:'place'},
   {k:'tint',l:'Low ground tint',t:'range',min:0,max:1,step:0.01,a:'place'},
-  {k:'grain',l:'Snow grain',t:'range',min:0,max:0.6,step:0.01,a:'draw'},
-  {k:'labels',l:'Elevation labels',t:'check',a:'draw'}]},
+  {k:'grain',l:'Snow grain',t:'range',min:0,max:0.6,step:0.01,a:'draw'}]},
  {sec:'Layered print',items:[
   {k:'layerBoard',l:'Board',t:'select',opts:[['card','1/8 in cardboard'],['foam','3/16 in foamboard']],a:'info'},
   {k:'layerVEOn',l:'Set vertical scale',t:'check',a:'info'},
