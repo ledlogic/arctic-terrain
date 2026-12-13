@@ -44,10 +44,11 @@ function updateStats(){
 const BOARDS={card:{l:'1/8 in cardboard',t:0.125},foam:{l:'3/16 in foamboard',t:0.1875}};
 let LAYERS={key:'',r:null};
 function layerEstimate(){
- const key=JSON.stringify([STATS.key,S.interval,S.indexEvery,S.layerBoard,S.layerVEOn,S.layerVE,S.page,S.margin]);if(LAYERS.key===key)return LAYERS.r;
+ const key=JSON.stringify([STATS.key,S.interval,S.indexEvery,S.layerBoard,S.layerVEOn,S.layerVEN,S.page,S.margin]);if(LAYERS.key===key)return LAYERS.r;
  const major=S.interval*Math.max(1,Math.round(S.indexEvery)),b=BOARDS[S.layerBoard]||BOARDS.foam,boardM=b.t*S.scale;
  // height per board: one major contour by default, or set from the vertical exaggeration (board thickness at map scale / exaggeration)
- const step=S.layerVEOn?boardM/Math.max(0.1,S.layerVE):major;
+ // as a vertical scale 1:N the stack is N times flatter than true, so each board stands for N board thicknesses of ground
+ const step=S.layerVEOn?boardM*Math.max(1,S.layerVEN):major;
  const ext=L.cells.map((_,i)=>{const g=tileGrid(i).g;let lo=Infinity,hi=-Infinity;for(const v of g){if(v<lo)lo=v;if(v>hi)hi=v}return[lo,hi]});
  const zmin=Math.min(...ext.map(e=>e[0])),zmax=Math.max(...ext.map(e=>e[1])),base=Math.floor(zmin/step+1e-9);
  // a tile needs boards from the map's base level up to the highest cut line that has ground above it on that tile;
@@ -59,12 +60,12 @@ function layerEstimate(){
  return LAYERS={key,r:{major,step,b,boardM,ve:boardM/step,levels:Math.ceil(zmax/step-1e-9)-base,zmin,zmax,base,total,full,mx,mn,pp,tiles:L.cells.length}}.r;
 }
 function updateLayerInfo(){
- for(const k of['layerVE']){$('#c_'+k).disabled=!S.layerVEOn;$('#c_'+k).closest('.row').style.opacity=S.layerVEOn?'':'.45'}
- const el=$('#c_layerInfo');if(!el||!STATS.map)return;const r=layerEstimate(),ve=fmt(Math.round(r.ve*100)/100);
- el.innerHTML=(S.layerVEOn?`<b>One board per ${lenTxt(r.step)} of height</b>, set by <b>${ve}x vertical exaggeration</b>: a ${r.b.l} sheet is ${lenTxt(r.boardM)} at the map scale. Cuts fall every ${lenTxt(r.step)}, not on the major contours (${lenTxt(r.major)} apart).<br>`:
-   `<b>One board per major contour: ${lenTxt(r.major)}</b> (contour interval ${lenTxt(S.interval)} x every ${Math.max(1,Math.round(S.indexEvery))}). A ${r.b.l} sheet is ${lenTxt(r.boardM)} at the map scale, so the stack has <b>${ve}x vertical exaggeration</b>${r.ve<0.95?' (flatter than true)':r.ve>1.05?' (taller than true)':' (about true height)'}. Check Set vertical exaggeration to choose it instead.<br>`)+
+ for(const k of['layerVEN']){$('#c_'+k).disabled=!S.layerVEOn;$('#c_'+k).closest('.row').style.opacity=S.layerVEOn?'':'.45'}
+ const el=$('#c_layerInfo');if(!el||!STATS.map)return;const r=layerEstimate(),ve=r.ve>=1?`${fmt(Math.round(r.ve*10)/10)}:1`:`1:${fmt(Math.round(10/r.ve)/10)}`;
+ el.innerHTML=(S.layerVEOn?`<b>One board per ${lenTxt(r.step)} of height</b>, set by a <b>${ve} vertical scale</b> ${r.ve>0.99?'(true height)':`(the stack is ${fmt(Math.round(1/r.ve*10)/10)} times flatter than the ground)`}: a ${r.b.l} sheet is ${lenTxt(r.boardM)} at the map scale. Cuts fall every ${lenTxt(r.step)}, not on the major contours (${lenTxt(r.major)} apart).<br>`:
+   `<b>One board per major contour: ${lenTxt(r.major)}</b> (contour interval ${lenTxt(S.interval)} x every ${Math.max(1,Math.round(S.indexEvery))}). A ${r.b.l} sheet is ${lenTxt(r.boardM)} at the map scale, so the stack has a <b>${ve} vertical scale</b>${r.ve<0.95?' (flatter than true)':r.ve>1.05?' (taller than true)':' (about true height)'}. Check Set vertical scale to choose it instead.<br>`)+
   `The map spans ${lenNum(r.zmin)} to ${elevTxt(r.zmax,2)}, so it slices into ${r.levels} level${r.levels===1?'':'s'} of boards.<br>`+
-  `<b>Boards: ${S.cols} x ${S.rows} tiles x ${r.mn===r.mx?r.mx:r.mn+' to '+r.mx} layers = ${r.total.toLocaleString()}</b>`+` (${r.full} of them full, uncut sheets: every tile's base board, plus any that keep low tiles level with their neighbours)`+`. `+
+  `<b>Boards: ${S.cols} x ${S.rows} tiles x ${r.mn===r.mx?r.mx:r.mn+' to '+r.mx} layer${r.mx===1?'':'s'} = ${r.total.toLocaleString()}</b>`+` (${r.full} of them full, uncut sheets: every tile's base board, plus any that keep low tiles level with their neighbours)`+`. `+
   `Tallest stack: ${r.mx} boards, ${fmt(Math.round(r.mx*r.b.t*1000)/1000)} in (${fmt(Math.round(r.mx*r.b.t*25.4*10)/10)} mm).`+
   (r.pp>1?` Each board's print is split across ${r.pp} paper sheets, so ${(r.total*r.pp).toLocaleString()} printed pages.`:` One printed page per board: ${r.total.toLocaleString()} pages.`);
 }

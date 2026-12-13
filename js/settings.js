@@ -2,7 +2,7 @@
 /* settings */
 
 // app version: bump with every change and add a matching entry under Versions in README.md
-const APP_VERSION='0.9.6';
+const APP_VERSION='0.9.10';
 // lengths are stored in metres; shown in metres (Traveller) or feet (Pathfinder)
 const FT=0.3048;
 function uf(){return S.units==='ft'?1/FT:1}
@@ -15,10 +15,10 @@ const RESET_ICON='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" st
 
 const DEF={units:'m',mapPreset:'snowfield',preset:'9.75x7.75',tileW:9.75,tileH:7.75,cols:4,rows:3,patterns:12,fixed:true,physical:false,backs:true,showSeams:false,showIds:true,tileEdges:true,mapName:'',showInfo:true,gridOn:false,gridSize:1,gridAlign:'map',showLines:true,linesOn:true,elevTL:300.5,elevTR:299.5,elevBL:300,elevBR:299,showPins:true,
  scale:1.5,feature:7,relief:1,interval:0.1,indexEvery:5,warp:0.45,stretch:1.8,octaves:4,smooth:5,band:0.7,res:28,
- crackDensity:4,crevasses:true,hairlines:true,crackWidth:1,gapCount:0,gapWidth:0.6,gapAngleOn:false,gapAngleMin:30,gapAngleMax:60,
+ crackDensity:0,crevasses:true,hairlines:true,crackWidth:1,gapCount:0,gapWidth:0.6,gapAngleOn:false,gapAngleMin:30,gapAngleMax:60,
  palette:'day',paperColor:'#ffffff',contourColor:'#a9bed1',indexColor:'#7d98b1',crackColor:'#000000',haloColor:'#d3e3f0',shadowColor:'#9cb1c6',lineWeight:1,shade:0.3,tint:0.25,grain:0.12,labels:false,
- channel:true,chanStyle:'glacial',chanRoute:'lr',chanWidth:1.6,chanWall:1.8,chanDepth:0.6,chanMeander:0.5,chanWave:14,chanTint:0.5,chanBands:4,chanCrev:1,showChanEnds:true,
- layerBoard:'foam',layerVEOn:false,layerVE:1,dpi:300,page:'letter',margin:0.2,cropMarks:true,printLabels:true,seed:20261212};
+ channel:true,chanStyle:'glacial',chanRoute:'lr',chanWidth:1.6,chanWall:1.8,chanDepth:0.6,chanMeander:0.5,chanWave:14,chanTint:0.5,chanBands:0,chanCrev:0,showChanEnds:true,
+ layerBoard:'foam',layerVEOn:false,layerVEN:1,dpi:300,page:'letter',margin:0.2,cropMarks:true,printLabels:true,seed:20261212};
 const PAGES={letter:[8.5,11,'Letter 8.5 x 11'],legal:[8.5,14,'Legal 8.5 x 14'],tabloid:[11,17,'Tabloid 11 x 17'],superb:[13,19,'Super B 13 x 19'],a4:[8.27,11.69,'A4'],a3:[11.69,16.54,'A3'],a3p:[12.95,19.02,'A3+']};
 // colour presets: paper, contour, index contour, crack, crack halo, slope shadow
 const PALETTES={
@@ -26,10 +26,12 @@ const PALETTES={
  nightred:{l:'Night, red on black',paperColor:'#0b0b0e',contourColor:'#6e2626',indexColor:'#b23a3a',crackColor:'#ff7a7a',haloColor:'#3a1212',shadowColor:'#2a0e0e'},
  nightpink:{l:'Night, pink on black',paperColor:'#100f18',contourColor:'#7c3564',indexColor:'#cf5f9b',crackColor:'#ffa3d6',haloColor:'#3a1531',shadowColor:'#2b1830'},
  blueprint:{l:'Blueprint',paperColor:'#133a6a',contourColor:'#5f8fc8',indexColor:'#b9d5f6',crackColor:'#ffffff',haloColor:'#2b5791',shadowColor:'#0c2a50'},
+ packers:{l:'Packers, gold on green',paperColor:'#203731',contourColor:'#8c7a35',indexColor:'#ffb612',crackColor:'#ffd76a',haloColor:'#2e4b43',shadowColor:'#0f1d19'},
+ vikings:{l:'Vikings, gold and white on purple',paperColor:'#4f2683',contourColor:'#b9a6d6',indexColor:'#ffc62f',crackColor:'#ffffff',haloColor:'#3a1c62',shadowColor:'#24103f'},
  mono:{l:'Mono print',paperColor:'#ffffff',contourColor:'#a3a3a3',indexColor:'#5a5a5a',crackColor:'#000000',haloColor:'#e3e3e3',shadowColor:'#b3b3b3'}};
 // whole-map presets at Traveller scale (1.5 m per inch); each sets terrain, crevices and channel together
 const MAP_PRESETS={
- snowfield:{l:'Gentle snowfield',d:'Broad, easy snow with a few crevices and an ice-flow channel. The default.',v:{relief:1,interval:0.1,indexEvery:5,feature:7,stretch:1.8,warp:0.45,octaves:4,smooth:5,crackDensity:4,crevasses:true,hairlines:true,gapCount:0,channel:true,chanStyle:'glacial',chanWidth:1.6,chanWall:1.8,chanDepth:0.6}},
+ snowfield:{l:'Gentle snowfield',d:'Broad, easy snow with a plain ice-flow channel and no crevices. The default.',v:{relief:1,interval:0.1,indexEvery:5,feature:7,stretch:1.8,warp:0.45,octaves:4,smooth:5,crackDensity:0,crevasses:true,hairlines:true,gapCount:0,channel:true,chanStyle:'glacial',chanWidth:1.6,chanWall:1.8,chanDepth:0.6}},
  drifts:{l:'Wind-drift country',d:'Long parallel drifts and hollows shaped by steady wind.',v:{relief:1.2,interval:0.1,indexEvery:5,feature:5,stretch:3,warp:0.3,octaves:5,smooth:4,crackDensity:3,crevasses:true,hairlines:true,gapCount:0,channel:false}},
  glacier:{l:'Glacier valley',d:'A wide U-shaped ice valley with crevasses and one gameplay crevasse per tile.',v:{relief:2,interval:0.2,indexEvery:5,feature:7,stretch:1.8,warp:0.5,octaves:4,smooth:5,crackDensity:5,crevasses:true,hairlines:true,gapCount:1,gapWidth:0.6,channel:true,chanStyle:'glacial',chanWidth:2.5,chanWall:2.5,chanDepth:1.5}},
  crevasses:{l:'Crevasse field',d:'Moderate slopes cut by many crevasses, three of them wide enough to fall into on each tile.',v:{relief:1.5,interval:0.1,indexEvery:5,feature:6,stretch:1.8,warp:0.5,octaves:4,smooth:5,crackDensity:8,crevasses:true,hairlines:true,gapCount:3,gapWidth:0.7,channel:false}},
@@ -117,8 +119,8 @@ const CTRL=[
   {k:'labels',l:'Elevation labels',t:'check',a:'draw'}]},
  {sec:'Layered print',items:[
   {k:'layerBoard',l:'Board',t:'select',opts:[['card','1/8 in cardboard'],['foam','3/16 in foamboard']],a:'info'},
-  {k:'layerVEOn',l:'Set vertical exaggeration',t:'check',a:'info'},
-  {k:'layerVE',l:'Vertical exaggeration',t:'range',min:0.5,max:5,step:0.1,u:'x',a:'info'},
+  {k:'layerVEOn',l:'Set vertical scale',t:'check',a:'info'},
+  {k:'layerVEN',l:'Vertical scale',t:'range',min:1,max:20,step:1,pre:'1:',a:'info'},
   {k:'layerInfo',t:'note'}]},
  {sec:'Print and export',items:[
   {k:'dpi',l:'Resolution',t:'select',num:true,opts:[[150,'150 dpi draft'],[200,'200 dpi'],[300,'300 dpi'],[400,'400 dpi'],[600,'600 dpi']],a:'info'},

@@ -25,7 +25,7 @@ function buildControls(){
  applyUnits();syncControls();
 }
 // sliders stored in inches but shown in metres at the map scale (mOnly), or as samples per metre (perM)
-function dispVal(c,v){if(c.len)return lenTxt(v);if(c.mOnly)return lenTxt(v*S.scale);if(c.perM)return fmt(Math.round(v/(S.scale*uf())*10)/10)+' per '+un();return fmt(v)+(c.u||'')}
+function dispVal(c,v){if(c.len)return lenTxt(v);if(c.mOnly)return lenTxt(v*S.scale);if(c.perM)return fmt(Math.round(v/(S.scale*uf())*10)/10)+' per '+un();return(c.pre||'')+fmt(v)+(c.u||'')}
 // metre-valued sliders step in clean feet in feet mode; labels and number boxes show the current unit
 function lenStep(c){return S.units==='ft'?c.stepFt*FT:c.step}
 function snapLen(c,v){if(c.t!=='range')return v;const st=lenStep(c),lo=Math.ceil(c.min/st-1e-9)*st,hi=Math.floor(c.max/st+1e-9)*st;return Math.min(hi,Math.max(lo,Math.round(v/st)*st))}
@@ -34,5 +34,5 @@ function applyUnits(){for(const sec of CTRL)for(const c of sec.items){if(!c.len)
   else{const st=S.units==='ft'?c.stepFt:c.step;inp.step=st;inp.min=Math.round(c.min*uf()*100)/100;inp.max=Math.round(c.max*uf()*100)/100;const lb=$('#c_'+c.k+'_l');if(lb)lb.textContent=c.lu!=null?`${c.l} (${un()}${c.lu})`:c.l}}}
 function showVal(c){if(c.t==='color'){const v=S[c.k],n=parseInt(v.slice(1),16);$('#c_'+c.k+'_v').textContent=`${v} (${n>>16&255}, ${n>>8&255}, ${n&255})`}
  if(c.t==='range'){const r=$('#c_'+c.k+'_r');r.disabled=S[c.k]===DEF[c.k];r.title=r.disabled?'At default':`Reset to ${dispVal(c,DEF[c.k])}`}
- if(c.t==='range')$('#c_'+c.k+'_v').textContent=(c.len||c.mOnly||c.perM)?dispVal(c,S[c.k]):fmt(S[c.k])+(c.u||'')+(c.mm?` (${lenTxt(S[c.k]*S.scale)})`:'')}
+ if(c.t==='range')$('#c_'+c.k+'_v').textContent=(c.len||c.mOnly||c.perM)?dispVal(c,S[c.k]):(c.pre||'')+fmt(S[c.k])+(c.u||'')+(c.mm?` (${lenTxt(S[c.k]*S.scale)})`:'')}
 function syncControls(){for(const sec of CTRL)for(const c of sec.items){if(c.t==='btn'||c.t==='note')continue;const inp=$('#c_'+c.k);if(c.t==='check')inp.checked=!!S[c.k];else if(c.t==='text')inp.value=S[c.k]||'';else if(c.t==='numopt')inp.value=S[c.k]==null?'':(c.len?Math.round(S[c.k]*uf()*100)/100:S[c.k]);else if(c.t==='num'&&c.len)inp.value=Math.round(S[c.k]*uf()*1000)/1000;else inp.value=S[c.k];showVal(c)}$('#seed').value=S.seed;$('#infoOn').checked=S.showInfo!==false}

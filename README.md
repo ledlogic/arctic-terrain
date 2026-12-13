@@ -7,7 +7,7 @@ A browser tool for designing printable arctic terrain tiles for tabletop gaming:
 - Realistic ice-sheet topography from domain-warped noise, stretched along a wind direction, with smooth broad landforms, index contours and optional elevation labels.
 - Crevasse fields on steeper slopes running along the contours, plus straight fractures with branches and fine hairline crevices.
 - Crevices and fissures that taper to a point at both ends and swell and narrow along their length.
-- Colour presets (Arctic day, night maps in red or pink on black, blueprint, mono print) and an RGB picker for every colour, including the paper.
+- Colour presets (Arctic day, night maps in red or pink on black, blueprint, Packers gold on green, Vikings gold and white on purple, mono print) and an RGB picker for every colour, including the paper.
 - Optional gameplay crevasses: true-width chasms, sized in real metres, wide enough to matter for a miniature.
 - Map presets (gentle snowfield, wind-drift country, glacier valley, crevasse field, dry meltwater gully, highland plateau, flatland, pressure ridges) that set terrain, crevices and channel together, and a two-click Reset all.
 - One continuous terrain cut into tiles, each with one place on the map (R1 C1, R1 C2 and so on).
@@ -31,7 +31,7 @@ The Map section at the top of the side panel holds New map, the Seed box, Reset 
 
 | Preset | Ground |
 |---|---|
-| Gentle snowfield | Broad, easy snow with a few crevices and an ice-flow channel (the default). |
+| Gentle snowfield | Broad, easy snow with a plain ice-flow channel and no crevices (the default). |
 | Wind-drift country | Long parallel drifts and hollows shaped by steady wind. |
 | Glacier valley | A wide U-shaped ice valley with crevasses and one gameplay crevasse per tile. |
 | Crevasse field | Moderate slopes cut by many crevasses, three of them wide enough to fall into on each tile. |
@@ -205,12 +205,12 @@ Presets for 9.75 x 7.75 in and 18.75 x 11.75 in, or enter a custom size.
 For a three-dimensional stack, each board is one slice of the terrain, cut along a major (index) contour line. The Layered print part of the Print and export section estimates the job for the current map:
 
 - Height per board: the elevation between major contours, which is the contour interval times "Index contour every" (0.1 m x 5 = 0.5 m by default).
-- Vertical exaggeration: how tall the stack is compared with the true height at the map scale, which is board thickness at map scale divided by the height per board. A 3/16 in foamboard is 0.28 m at 1.5 m per inch, so 0.5 m per board gives 0.56x (flatter than true); a 1/8 in cardboard is 0.19 m, 0.38x.
-- Set vertical exaggeration: check it and choose 0.5x to 5x on the slider to set the height per board instead, as board thickness at map scale divided by the exaggeration (foamboard at 2x is 0.14 m per board). The cuts then fall at that spacing rather than on the major contours, and the board count and tallest stack follow.
+- Vertical scale: how tall the stack is compared with the true height at the map scale, written 1:N where N is the height per board divided by board thickness at map scale. A 3/16 in foamboard is 0.28 m at 1.5 m per inch, so 0.5 m per board gives about 1:1.8 (flatter than true); a 1/8 in cardboard is 0.19 m, about 1:2.7.
+- Set vertical scale: check it and choose 1:1 (true height, the left end) up to 1:20 (the right end) to set the height per board instead, as board thickness at map scale times N. At 1:4, a 3/16 in foamboard sheet (0.28 m at the map scale) stands for 1.12 m of ground. Moving right makes the stack flatter, with fewer, taller slices and fewer boards. The cuts then fall at that spacing rather than on the major contours.
 - Boards: tiles across x tiles down x layers per tile. Every tile's stack starts at the map's lowest major line, so stacks of neighbouring tiles stay level at the seams; a tile needs boards up to the highest major line with ground above it on that tile. Boards at or below a tile's own lowest ground are full, uncut sheets.
 - Tallest stack, in inches and millimetres, and the number of printed pages (more than one per board when a tile is split across paper sheets).
 
-The panel gives the counts for the current map; more exaggeration means more, thinner slices of height and more boards.
+The panel gives the counts for the current map; a larger N means fewer layers and boards.
 
 ## Printing
 
@@ -232,6 +232,8 @@ The Theme section starts with a colour preset, then a picker for each colour wit
 | Night, red on black | near-black paper, dim red contours, bright red crevices |
 | Night, pink on black | near-black paper, plum contours, pink crevices |
 | Blueprint | deep blue paper, light blue contours, white crevices |
+| Packers, gold on green | dark green paper, gold contours, bright gold crevices |
+| Vikings, gold and white on purple | purple paper, pale lavender contours, gold index contours, white crevices |
 | Mono print | white paper, gray contours, black crevices |
 
 The slope shading, snow grain, elevation label halos and gameplay crevasse walls all follow the chosen colours. Dark paper uses a lot of ink on an inkjet, so a test print is worth it before a full set.
@@ -330,6 +332,22 @@ The scripts are plain (non-module) scripts that share top-level names, so the lo
 
 The current version is shown at the foot of the side panel, written into every saved terrain file (`appVersion`) and printed in each PDF page's margin label. Each change bumps the version and adds an entry here.
 
+### 0.9.10 (2026-12-12)
+
+- Crevices and channel lines are off by default: Crevice density, Flow bands and Channel crevasses all start at 0, and the Gentle snowfield preset has no crevices. Turn them up in Crevices and Channel; other map presets still add their own crevices.
+
+### 0.9.9 (2026-12-12)
+
+- New colour preset: Vikings, gold and white on purple.
+
+### 0.9.8 (2026-12-12)
+
+- New colour preset: Packers, gold on green.
+
+### 0.9.7 (2026-12-12)
+
+- Layered print: Set vertical exaggeration became Set vertical scale, a slider from 1:1 to 1:20; moving right gives fewer layers. Saved maps convert.
+
 ### 0.9.6 (2026-12-12)
 
 - Channel crevasses slider is back in the Channel section (0 to 3x; 0 removes the short crevasses across the channel floor).
@@ -359,7 +377,7 @@ The current version is shown at the foot of the side panel, written into every s
 ### 0.9 (2026-12-12)
 
 - Layered print: Set vertical exaggeration (0.5x to 5x) chooses the height per board instead of one board per major contour.
-- Fixed the layered print vertical exaggeration, which was shown upside down: one major contour per board is about 0.56x on foamboard (flatter than true), not 1.8x.
+- Fixed the layered print vertical exaggeration, which was shown upside down: one major contour per board is about 0.56x on foamboard (flatter than true, 1:1.8), not 1.8x.
 - Map name, shown above the map at the right and in very small text on every tile with the tile's name (prints too).
 - The tile-selection hint moved from the bar under the map to a "Selecting a tile" info panel in Tiles; the status line names the selected tile.
 - Colors and style renamed Theme; Tiles and grid split into Tiles and Grid; Map corner elevations renamed Elevations; Elevation pins renamed Pins; Topography renamed Topography Engine; Adjustment lines renamed Elevation Normalization/Denormalization.

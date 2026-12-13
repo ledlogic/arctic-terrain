@@ -70,6 +70,7 @@ function loadState(d){if(d.S&&d.S.scale==null)for(const k of['relief','interval'
  // older saves: edge elevations become corner elevations (the mean of the two set edges at each corner)
  {const o=d.S||{};if(o.edgeMode==='abs'){const av=(a,b)=>{const v=[o[a],o[b]].filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
   if(S.elevTL==null)S.elevTL=av('edgeAN','edgeAW');if(S.elevTR==null)S.elevTR=av('edgeAN','edgeAE');if(S.elevBL==null)S.elevBL=av('edgeAS','edgeAW');if(S.elevBR==null)S.elevBR=av('edgeAS','edgeAE')}
-  for(const q of['edgeMode','edgeAN','edgeAS','edgeAW','edgeAE','edgeN','edgeS','edgeW','edgeE','band','backs'])delete S[q]}
+  if(o.layerVE!=null&&o.layerVEN==null)S.layerVEN=Math.min(20,Math.max(1,Math.round(1/o.layerVE)));
+  for(const q of['layerVE','edgeMode','edgeAN','edgeAS','edgeAW','edgeAE','edgeN','edgeS','edgeW','edgeE','band','backs'])delete S[q]}
  if(S.crackColor==='#57728d')S.crackColor='#000000';if(d.S&&d.S.gapAngleOn==null&&S.gapWidth===1)S.gapWidth=0.6;matchMapPreset();S.fixed=true;if(S.chanRoute==='custom'&&!(d.L&&d.L.chanEnds))S.chanRoute=(d.L&&d.L.chanBaseRoute)||'lr';S.physical=false;S.showSeams=false;S.gridAlign='map';if(!(d.S&&d.S.palette))S.palette=Object.keys(PALETTES).find(k=>PKEYS.every(c=>PALETTES[k][c].toLowerCase()===String(S[c]).toLowerCase()))||'custom';L=Object.assign({regen:[],shuffle:0,cells:[],lines:[],lineSeq:0},d.L||{});syncControls();regenAll();
  const n=S.cols*S.rows;if(!Array.isArray(L.lines))L.lines=[];if(!Array.isArray(L.pins))L.pins=[];PS.sel=0;PS.add=false;renderPinList();LS.sel=0;LS.draw=null;renderLineList();S.patterns=n;shuffleLayout();sel=-1;redraw()}
