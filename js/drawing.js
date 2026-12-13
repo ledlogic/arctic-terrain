@@ -43,8 +43,13 @@ function renderTile(ctx,ox,oy,ppi,p,m,minPx=0.6,cell=-1){
  if(S.labels&&ppi>=20){ctx.save();ctx.beginPath();ctx.rect(ox,oy,tw,th);ctx.clip();ctx.font=`600 ${fs}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
   for(const lv of pl.levels){if(!lv.idx)continue;for(const ln of lv.lines){const q=ln.pts,cum=[0];for(let i=1;i<q.length;i++)cum.push(cum[i-1]+Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]));const T=cum[cum.length-1];if(T<1.5)continue;
    for(const f of[0.35,0.65]){const tgt=T*f;let i=1;while(i<q.length-1&&cum[i]<tgt)i++;const x=q[i][0],y=q[i][1];if(x<0.35||y<0.35||x>W-0.35||y>H-0.35)continue;
-    let a=Math.atan2(q[i][1]-q[i-1][1],q[i][0]-q[i-1][0]);if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;
-    ctx.save();ctx.translate(ox+x*ppi,oy+y*ppi);ctx.rotate(a);const t=lenNum(lv.level,S.units==='ft'?1:2);ctx.lineWidth=fs*0.45;ctx.strokeStyle=S.paperColor;ctx.strokeText(t,0,0);ctx.fillStyle=S.indexColor;ctx.fillText(t,0,0);ctx.restore();break}}}
+    let a=Math.atan2(q[i][1]-q[i-1][1],q[i][0]-q[i-1][0]);
+    // read from low to high: the top of the text faces uphill (USGS style), even if that turns it upside down
+    // compare the ground a little way to each side of the label (0.25 in), which is steadier than a one-cell gradient
+    {const gx0=W/(pl.nx-1),gy0=H/(pl.ny-1),G=pl.g,n=pl.nx,hAt=(px,py)=>{const fx=clamp(px/gx0,0,pl.nx-1.001),fy=clamp(py/gy0,0,pl.ny-1.001),i0=fx|0,j0=fy|0,tx=fx-i0,ty=fy-j0;
+      return(G[j0*n+i0]*(1-tx)+G[j0*n+i0+1]*tx)*(1-ty)+(G[(j0+1)*n+i0]*(1-tx)+G[(j0+1)*n+i0+1]*tx)*ty},ux=Math.sin(a),uy=-Math.cos(a),d=0.25;
+     if(hAt(x+ux*d,y+uy*d)<hAt(x-ux*d,y-uy*d))a+=Math.PI}
+    ctx.save();ctx.translate(ox+x*ppi,oy+y*ppi);ctx.rotate(a);const t=elevNum(lv.level);ctx.lineWidth=fs*0.45;ctx.strokeStyle=S.paperColor;ctx.strokeText(t,0,0);ctx.fillStyle=S.indexColor;ctx.fillText(t,0,0);ctx.restore();break}}}
   ctx.restore()}
  // very small map name and tile name in the bottom-right corner of every tile (prints too)
  {const nm=S.mapName?S.mapName.trim():'',tn=cell>=0?`R${Math.floor(cell/S.cols)+1} C${cell%S.cols+1}`:'',t=[nm,tn].filter(Boolean).join(' · ');

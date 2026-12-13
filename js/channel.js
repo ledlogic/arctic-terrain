@@ -89,7 +89,7 @@ function drawChanEnds(ctx){
   ctx.beginPath();ctx.rect(s[0]-7,s[1]-7,14,14);ctx.fillStyle='#0f5e5e';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.stroke();
   // + on the high end, − on the low end, drawn as white bars
   ctx.lineWidth=2;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(s[0]-4,s[1]);ctx.lineTo(s[0]+4,s[1]);if(i===hiIdx){ctx.moveTo(s[0],s[1]-4);ctx.lineTo(s[0],s[1]+4)}ctx.stroke();
-  if(!up&&!dn)return;const t=lenTxt(up?CH.upZ:CH.downZ,1);
+  if(!up&&!dn)return;const t=elevNum(up?CH.upZ:CH.downZ)+' '+un();
   ctx.textAlign=ix>0?'left':ix<0?'right':'center';const x=s[0]+ix*13,y=s[1]+(iy?iy*(16+(iy>0&&S.showIds?22:0)):-16);
   ctx.lineWidth=3.5;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.strokeText(t,x,y);ctx.fillStyle='#0f5e5e';ctx.fillText(t,x,y)});
  ctx.restore();

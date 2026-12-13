@@ -2,14 +2,16 @@
 /* settings */
 
 // app version: bump with every change and add a matching entry under Versions in README.md
-const APP_VERSION='0.9.10';
+const APP_VERSION='0.9.11';
 // lengths are stored in metres; shown in metres (Traveller) or feet (Pathfinder)
 const FT=0.3048;
 function uf(){return S.units==='ft'?1/FT:1}
 function un(){return S.units==='ft'?'ft':'m'}
 function lenNum(m,dp=2){const p=10**dp;return fmt(Math.round(m*uf()*p)/p)}
 function lenTxt(m,dp=2){return lenNum(m,dp)+' '+un()}
-function elevTxt(m,dp=1){return lenTxt(m,dp)+' AML'}
+// elevations always show at least one decimal (300.0, 301.5), two when the value needs them (300.25)
+function elevNum(m){const v=m*uf(),a=v.toFixed(1);return Math.abs(parseFloat(a)-v)<1e-6?a:v.toFixed(2)}
+function elevTxt(m){return elevNum(m)+' '+un()+' AML'}
 const $=s=>document.querySelector(s);
 const RESET_ICON='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L3 10"/></svg>';
 
