@@ -23,10 +23,17 @@ function buildPDF(pages,pw,ph){
  push(`trailer\n<< /Size ${total+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);return new Blob(parts,{type:'application/pdf'});
 }
 const esc=s=>s.replace(/[\\()]/g,'\\$&').replace(/[^\x20-\x7e]/g,'');
+// progress bar shown in the bar above the map while an export runs
+const EXPORT_BTNS=['#pdfGrid','#pdfSel','#pngSel'];
+function progress(done,total,text){const p=$('#prog');if(total==null){p.hidden=true;for(const b of EXPORT_BTNS)$(b).disabled=b==='#pdfSel'||b==='#pngSel'?sel<0:false;return}
+ p.hidden=false;$('#pbar').max=total;$('#pbar').value=done;$('#ptext').textContent=`${text} ${Math.round(done/total*100)}%`;for(const b of EXPORT_BTNS)$(b).disabled=true}
 async function exportPDF(items,name){
- ensureChannel();const o=planPanels(),dpi=+S.dpi,pages=[],W=S.tileW,H=S.tileH,pt=72,f=v=>(+v).toFixed(2);
- for(let t=0;t<items.length;t++){setStatus(`Rendering tile ${t+1} of ${items.length}…`);await tick();
-  const full=renderHi(items[t].p,items[t].m,items[t].cell??-1);
+ if(!$('#prog').hidden)return;
+ try{
+ ensureLines();ensureChannel();const o=planPanels(),dpi=+S.dpi,pages=[],W=S.tileW,H=S.tileH,pt=72,f=v=>(+v).toFixed(2),nsh=o.nc*o.nr,total=items.length*(1+nsh)+1;let done=0;
+ setStatus('');progress(0,total,'Starting PDF…');await tick();
+ for(let t=0;t<items.length;t++){progress(done,total,`Rendering tile ${t+1} of ${items.length}…`);await tick();
+  const full=renderHi(items[t].p,items[t].m,items[t].cell??-1);done++;
   for(let r=0;r<o.nr;r++)for(let c=0;c<o.nc;c++){
    const sx=o.xs[c],sy=o.ys[r],pc=document.createElement('canvas');pc.width=Math.round(o.panW*dpi);pc.height=Math.round(o.panH*dpi);
    const x=pc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pc.width,pc.height);x.drawImage(full,-Math.round(sx*dpi),-Math.round(sy*dpi));
@@ -41,20 +48,28 @@ async function exportPDF(items,name){
     for(const cx of[cutL,cutR]){const X=X0+cx*pt;cs+=`${f(X)} ${f(Y1+g)} m ${f(X)} ${f(Y1+g+l)} l S ${f(X)} ${f(Y0-g)} m ${f(X)} ${f(Y0-g-l)} l S\n`}
     for(const cy of[cutT,cutB]){const Y=Y1-cy*pt;cs+=`${f(X0-g)} ${f(Y)} m ${f(X0-g-l)} ${f(Y)} l S ${f(X1+g)} ${f(Y)} m ${f(X1+g+l)} ${f(Y)} l S\n`}
     cs+='Q\n'}
-   if(S.printLabels){const lab=`${items[t].label} | ${fmt(W)} x ${fmt(H)} in | seed ${S.seed}`+(o.nc*o.nr>1?` | sheet ${r*o.nc+c+1} of ${o.nc*o.nr} (row ${r+1}, col ${c+1}), trim at join marks`:'');
+   if(S.printLabels){const lab=`${items[t].label} | ${fmt(W)} x ${fmt(H)} in | scale 1:${scaleRatio()} (1 in = ${lenTxt(S.scale)}), contours ${lenTxt(S.interval)} | seed ${S.seed} | v${APP_VERSION}`+(o.nc*o.nr>1?` | sheet ${r*o.nc+c+1} of ${o.nc*o.nr} (row ${r+1}, col ${c+1}), trim at join marks`:'');
     cs+=`BT /F1 6 Tf 0.45 g ${f(X0+0.3*pt)} ${f(Y1+3)} Td (${esc(lab)}) Tj ET\n`}
-   pages.push({jpg,w:Math.round(o.panW*dpi),h:Math.round(o.panH*dpi),content:cs})}
+   pages.push({jpg,w:Math.round(o.panW*dpi),h:Math.round(o.panH*dpi),content:cs});done++;
+   progress(done,total,`Rendering tile ${t+1} of ${items.length}`+(nsh>1?` (sheet ${r*o.nc+c+1} of ${nsh})…`:'…'));await tick()}
   full.width=full.height=0}
- setStatus('Building PDF…');await tick();await saveFile(name,buildPDF(pages,o.pw,o.ph));
+ progress(done,total,'Building PDF…');await tick();const pdf=buildPDF(pages,o.pw,o.ph);progress(total,total,'PDF ready');await tick();
+ progress();await saveFile(name,pdf);
+ }catch(err){progress();setStatus('PDF failed: '+(err&&err.message||err))}
 }
 const label=(p,m)=>`Pattern ${pname(p)}`+(S.physical&&det(m)<0?' back (mirrored)':'')+(MNAME[m.join(',')]!=='Upright'?', '+MNAME[m.join(',')]:'');
-$('#pdfPatterns').onclick=()=>{const it=[];for(let i=0;i<S.patterns;i++){it.push({p:i,m:M.I,label:`Pattern ${pname(i)} front`});if(S.physical&&S.backs)it.push({p:i,m:M.FH,label:`Pattern ${pname(i)} back, glue to reverse after flipping the board left to right`})}exportPDF(it,`arctic-patterns-${S.seed}.pdf`)};
-$('#pdfGrid').onclick=()=>exportPDF(L.cells.map((c,i)=>({p:c.p,m:c.m,cell:i,label:`Grid r${Math.floor(i/S.cols)+1} c${i%S.cols+1}, ${label(c.p,c.m)}`})),`arctic-grid-${S.seed}.pdf`);
-$('#pdfSel').onclick=()=>{if(sel<0)return;const c=L.cells[sel];exportPDF([{p:c.p,m:c.m,cell:sel,label:label(c.p,c.m)}],`arctic-tile-${pname(c.p)}-${S.seed}.pdf`)};
-$('#pngSel').onclick=async()=>{if(sel<0)return;const c=L.cells[sel];setStatus('Rendering PNG…');await tick();ensureChannel();const cv=renderHi(c.p,c.m,sel);const b=await pngDpi(await toBlob(cv,'image/png'),+S.dpi);cv.width=cv.height=0;
- saveFile(`arctic-tile-${pname(c.p)}${MSHORT[c.m.join(',')]?'-'+MSHORT[c.m.join(',')].replace(' ','-'):''}-${S.dpi}dpi.png`,b)};
-$('#saveJson').onclick=()=>saveFile(`arctic-layout-${S.seed}.json`,new Blob([JSON.stringify({version:1,S,L},null,1)],{type:'application/json'}));
+$('#pdfGrid').onclick=()=>exportPDF(L.cells.map((c,i)=>({p:c.p,m:c.m,cell:i,label:`Tile R${Math.floor(i/S.cols)+1} C${i%S.cols+1}`})),`arctic-grid-${S.seed}.pdf`);
+$('#pdfSel').onclick=()=>{if(sel<0)return;const c=L.cells[sel];exportPDF([{p:c.p,m:c.m,cell:sel,label:`Tile R${Math.floor(sel/S.cols)+1} C${sel%S.cols+1}`}],`arctic-tile-r${Math.floor(sel/S.cols)+1}c${sel%S.cols+1}-${S.seed}.pdf`)};
+$('#pngSel').onclick=async()=>{if(sel<0)return;const c=L.cells[sel];setStatus('Rendering PNG…');await tick();ensureLines();ensureChannel();const cv=renderHi(c.p,c.m,sel);const b=await pngDpi(await toBlob(cv,'image/png'),+S.dpi);cv.width=cv.height=0;
+ saveFile(`arctic-tile-r${Math.floor(sel/S.cols)+1}c${sel%S.cols+1}-${S.dpi}dpi.png`,b)};
+$('#saveJson').onclick=()=>saveFile(`arctic-terrain-${S.seed}.json`,new Blob([JSON.stringify({version:1,appVersion:APP_VERSION,S,L},null,1)],{type:'application/json'}));
 $('#loadJson').onclick=()=>$('#file').click();
-$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{loadState(JSON.parse(await f.text()));setStatus('Loaded '+f.name)}catch(err){setStatus('That file is not a saved layout')}e.target.value=''};
-function loadState(d){S=Object.assign({},DEF,d.S||{});L=Object.assign({regen:[],shuffle:0,cells:[]},d.L||{});syncControls();regenAll();
- const n=S.cols*S.rows;if(!Array.isArray(L.cells)||L.cells.length!==n||L.cells.some(c=>!c||!(c.p<S.patterns)||!Array.isArray(c.m)))shuffleLayout();sel=-1;redraw()}
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{loadState(JSON.parse(await f.text()));setStatus('Loaded '+f.name)}catch(err){setStatus('That file is not a saved terrain')}e.target.value=''};
+function loadState(d){if(d.S&&d.S.scale==null)for(const k of['relief','interval','chanDepth'])if(d.S[k]!=null)d.S[k]=Math.round(d.S[k]/15*100)/100;
+ S=Object.assign({},DEF,d.S||{});
+ // older saves: edge elevations become corner elevations (the mean of the two set edges at each corner)
+ {const o=d.S||{};if(o.edgeMode==='abs'){const av=(a,b)=>{const v=[o[a],o[b]].filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+  if(S.elevTL==null)S.elevTL=av('edgeAN','edgeAW');if(S.elevTR==null)S.elevTR=av('edgeAN','edgeAE');if(S.elevBL==null)S.elevBL=av('edgeAS','edgeAW');if(S.elevBR==null)S.elevBR=av('edgeAS','edgeAE')}
+  for(const q of['edgeMode','edgeAN','edgeAS','edgeAW','edgeAE','edgeN','edgeS','edgeW','edgeE','band','backs'])delete S[q]}
+ if(S.crackColor==='#57728d')S.crackColor='#000000';if(d.S&&d.S.gapAngleOn==null&&S.gapWidth===1)S.gapWidth=0.6;matchMapPreset();S.fixed=true;S.chanCrev=DEF.chanCrev;if(S.chanRoute==='custom'&&!(d.L&&d.L.chanEnds))S.chanRoute=(d.L&&d.L.chanBaseRoute)||'lr';S.physical=false;S.showSeams=false;S.gridAlign='map';if(!(d.S&&d.S.palette))S.palette=Object.keys(PALETTES).find(k=>PKEYS.every(c=>PALETTES[k][c].toLowerCase()===String(S[c]).toLowerCase()))||'custom';L=Object.assign({regen:[],shuffle:0,cells:[],lines:[],lineSeq:0},d.L||{});syncControls();regenAll();
+ const n=S.cols*S.rows;if(!Array.isArray(L.lines))L.lines=[];if(!Array.isArray(L.pins))L.pins=[];PS.sel=0;PS.add=false;renderPinList();LS.sel=0;LS.draw=null;renderLineList();S.patterns=n;shuffleLayout();sel=-1;redraw()}

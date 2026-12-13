@@ -12,10 +12,12 @@ function mapHeight(x,y){const W=S.tileW,H=S.tileH,ci=clamp(Math.floor(x/W),0,S.c
  const fx=clamp((x-ci*W)/b.dx,0,b.nx-1.001),fy=clamp((y-ri*H)/b.dy,0,b.ny-1.001),i=fx|0,j=fy|0,tx=fx-i,ty=fy-j,g=b.g,n=b.nx;
  return(g[j*n+i]*(1-tx)+g[j*n+i+1]*tx)*(1-ty)+(g[(j+1)*n+i]*(1-tx)+g[(j+1)*n+i+1]*tx)*ty}
 function buildChannel(){
- const W=S.tileW,H=S.tileH,MW=S.cols*W,MH=S.rows*H,r=makeRng(hash(S.seed,'chan',L.chanSeed||0,S.chanRoute));
+ const W=S.tileW,H=S.tileH,MW=S.cols*W,MH=S.rows*H,rt=S.chanRoute==='custom'?(L.chanBaseRoute||'lr'):S.chanRoute,r=makeRng(hash(S.seed,'chan',L.chanSeed||0,rt));
  const edgePt=(e,t)=>e===0?[t*MW,0]:e===1?[MW,t*MH]:e===2?[t*MW,MH]:[0,t*MH],inN=[[0,1],[-1,0],[0,-1],[1,0]];
- let e0,e1;if(S.chanRoute==='lr'){e0=3;e1=1}else if(S.chanRoute==='tb'){e0=0;e1=2}else{e0=Math.floor(r()*4);e1=(e0+1+Math.floor(r()*3))%4}
- const A=edgePt(e0,0.15+r()*0.7),B=edgePt(e1,0.15+r()*0.7),lead=Math.min(MW,MH)*0.1+S.chanWidth;
+ let e0,e1;if(rt==='lr'){e0=3;e1=1}else if(rt==='tb'){e0=0;e1=2}else{e0=Math.floor(r()*4);e1=(e0+1+Math.floor(r()*3))%4}
+ let A=edgePt(e0,0.15+r()*0.7),B=edgePt(e1,0.15+r()*0.7);const lead=Math.min(MW,MH)*0.1+S.chanWidth;
+ // ends dragged on the map replace the random ones (the random draws above still happen, so the meander keeps its character)
+ if(Array.isArray(L.chanEnds)&&L.chanEnds.length===2){[A,e0]=snapEdge(L.chanEnds[0]);[B,e1]=snapEdge(L.chanEnds[1])}
  const A2=[A[0]+inN[e0][0]*lead,A[1]+inN[e0][1]*lead],B2=[B[0]+inN[e1][0]*lead,B[1]+inN[e1][1]*lead],ctrl=[A,A2];
  const lx=B2[0]-A2[0],ly=B2[1]-A2[1],Ld=Math.hypot(lx,ly)||1,px=-ly/Ld,py=lx/Ld,K=Math.max(1,Math.round(Ld/(S.chanWave/2))-1);
  const amp=S.chanMeander*S.chanWave*0.3,bow=(r()*2-1)*0.12*Math.min(MW,MH)*S.chanMeander,sg=r()<0.5?1:-1,mg=1+S.chanWidth;
@@ -48,7 +50,7 @@ function buildChannel(){
   for(let k=0;k<Math.round(S.chanBands*0.75);k++){const o=r()*100,f=1/(2.5+r()*2.5);dec.push({kind:'braid',w:0.008+r()*0.008,pts:P.map((_,i)=>at(i,hw*0.8*clamp(fbm(bn,s[i]*f+o,k*7.3,3)*1.6,-1,1)))})}
  }
  for(const d of dec){let a=1e9,b=1e9,c=-1e9,e=-1e9;for(const p of d.pts){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);e=Math.max(e,p[1])}d.bb=[a,b,c,e]}
- return{Pc,Fc,R:Rr,hw,ex,hits,dec};
+ return{Pc,Fc,R:Rr,hw,ex,hits,dec,ends:[A,B],up:P[0],down:P[n-1],upZ:fl[0],downZ:fl[n-1]};
 }
 function carveTile(g0,nx,ny,dx,dy,ox,oy){
  const g=new Float32Array(g0),dist=new Float32Array(nx*ny).fill(1e9),F=new Float32Array(nx*ny),{Pc,Fc,R,hw,ex}=CH;
@@ -64,7 +66,42 @@ function carveTile(g0,nx,ny,dx,dy,ox,oy){
 }
 function ensureChannel(){
  if(!S.channel){if(CH){CH=null;dropCarved()}return}
- const sig=JSON.stringify([S.seed,L.chanSeed||0,S.chanRoute,S.chanMeander,S.chanWave,S.cols,S.rows,S.tileW,S.tileH,S.chanWidth,S.chanWall,S.chanDepth,S.chanStyle,S.chanTint,S.chanBands,S.chanCrev,S.relief,L.cells,L.regen,genV]);
+ const sig=JSON.stringify([S.seed,L.chanSeed||0,S.chanRoute,L.chanEnds||null,S.chanMeander,S.chanWave,S.cols,S.rows,S.tileW,S.tileH,S.chanWidth,S.chanWall,S.chanDepth,S.chanStyle,S.chanTint,S.chanBands,S.chanCrev,S.relief,L.cells,L.regen,genV]);
  if(CH&&CH.sig===sig)return;dropCarved();CH=null;CH=buildChannel();CH.sig=sig;
 }
 function dropCarved(){for(const k of[...placed.keys()])if(k[0]==='c')placed.delete(k)}
+
+/* channel ends: drag either end along the map border (screen only, never printed) */
+// the nearest point on the map border, and which edge it is on: 0 top, 1 right, 2 bottom, 3 left
+function snapEdge(p){const MW=S.cols*S.tileW,MH=S.rows*S.tileH,x=clamp(p[0],0,MW),y=clamp(p[1],0,MH),d=[y,MW-x,MH-y,x];let e=0;for(let i=1;i<4;i++)if(d[i]<d[e])e=i;
+ const t=clamp(e%2?y/MH:x/MW,0.03,0.97);return[e===0?[t*MW,0]:e===1?[MW,t*MH]:e===2?[t*MW,MH]:[0,t*MH],e]}
+const CE={drag:-1,pt:null,dragged:false};
+function chanEndPts(){if(!S.channel||!CH)return[];const e=CE.drag>=0&&CE.pt?CH.ends.map((p,i)=>i===CE.drag?CE.pt:p):CH.ends;return e}
+function drawChanEnds(ctx){
+ const e=chanEndPts();if(!e.length||S.showChanEnds===false)return;
+ ctx.save();ctx.font='600 11px system-ui,sans-serif';ctx.textBaseline='middle';
+ const MW=S.cols*S.tileW,MH=S.rows*S.tileH;
+ // which end is high (where the channel enters, +) and which is low (where it leaves, −); kept while dragging
+ const hiIdx=Math.hypot(CH.ends[0][0]-CH.up[0],CH.ends[0][1]-CH.up[1])<0.01?0:1;
+ e.forEach((p,i)=>{const s0=toScr(p),up=CE.drag<0&&i===hiIdx,dn=CE.drag<0&&i!==hiIdx;
+  // inward direction from the border the end sits on; the handle sits just inside the map so it isn't clipped
+  const ix=p[0]<0.01?1:p[0]>MW-0.01?-1:0,iy=ix?0:p[1]<0.01?1:p[1]>MH-0.01?-1:0,s=[s0[0]+ix*8,s0[1]+iy*8];
+  ctx.beginPath();ctx.rect(s[0]-7,s[1]-7,14,14);ctx.fillStyle='#0f5e5e';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.stroke();
+  // + on the high end, − on the low end, drawn as white bars
+  ctx.lineWidth=2;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(s[0]-4,s[1]);ctx.lineTo(s[0]+4,s[1]);if(i===hiIdx){ctx.moveTo(s[0],s[1]-4);ctx.lineTo(s[0],s[1]+4)}ctx.stroke();
+  if(!up&&!dn)return;const t=lenTxt(up?CH.upZ:CH.downZ,1);
+  ctx.textAlign=ix>0?'left':ix<0?'right':'center';const x=s[0]+ix*13,y=s[1]+(iy?iy*(16+(iy>0&&S.showIds?22:0)):-16);
+  ctx.lineWidth=3.5;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.strokeText(t,x,y);ctx.fillStyle='#0f5e5e';ctx.fillText(t,x,y)});
+ ctx.restore();
+}
+function chanEndAt(x,y){const e=chanEndPts();if(S.showChanEnds===false)return-1;let best=-1,bd=11;e.forEach((p,i)=>{const MW=S.cols*S.tileW,MH=S.rows*S.tileH,ix=p[0]<0.01?1:p[0]>MW-0.01?-1:0,iy=ix?0:p[1]<0.01?1:p[1]>MH-0.01?-1:0,s=toScr(p),d=Math.hypot(s[0]+ix*8-x,s[1]+iy*8-y);if(d<bd){bd=d;best=i}});return best}
+{const V=$('#view'),pt=e=>{const r=V.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ V.addEventListener('mousedown',e=>{if(e.button!==0||LS.draw||(typeof PS!=='undefined'&&PS.add))return;const i=chanEndAt(...pt(e));if(i<0)return;
+  CE.drag=i;CE.pt=CH.ends[i];CE.dragged=false;e.preventDefault();e.stopImmediatePropagation()});
+ window.addEventListener('mousemove',e=>{
+  if(CE.drag>=0){const[x,y]=pt(e),r=V.getBoundingClientRect();CE.pt=snapEdge([x/view.ppi,y/view.ppi]);CE.pt=CE.pt[0];CE.dragged=true;V.style.cursor='grabbing';composeView();e.stopImmediatePropagation();return}
+  if(e.target===V&&!LS.draw&&!(typeof PS!=='undefined'&&PS.add)&&chanEndAt(...pt(e))>=0){V.style.cursor='move';e.stopImmediatePropagation()}});
+ window.addEventListener('mouseup',e=>{if(CE.drag<0)return;const i=CE.drag;CE.drag=-1;V.style.cursor='';
+  if(CE.dragged){L.chanEnds=CH.ends.map((p,k)=>k===i?CE.pt:p.slice());if(S.chanRoute!=='custom'){L.chanBaseRoute=S.chanRoute;S.chanRoute='custom';syncControls();matchMapPreset();syncControls()}redraw()}else composeView();CE.pt=null;e.stopImmediatePropagation()});
+ V.addEventListener('click',e=>{if(CE.dragged){CE.dragged=false;e.stopImmediatePropagation()}});
+}

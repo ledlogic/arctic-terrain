@@ -5,64 +5,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arctic terrain tiles</title>
-<meta name="claude:search" content="A browser designer for printable arctic ice terrain tiles for tabletop gaming. It generates white snowfield tiles with soft blue-gray topographic contour lines, crevasses and linear ice cracks, with matched edges so tiles can be shuffled, flipped and rotated. Like a topo map generator or terrain tile maker, with true-size PDF export for inkjet printing.">
+<meta name="claude:search" content="A browser designer for printable arctic ice terrain tiles for tabletop gaming. It generates white snowfield tiles with soft blue-gray topographic contour lines, crevasses and linear ice crevices, with matched edges so tiles can be shuffled, flipped and rotated. Like a topo map generator or terrain tile maker, with true-size PDF export for inkjet printing.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <aside>
   <h1>Arctic terrain tiles</h1>
-  <p class="sub">Matched-edge ice sheet tiles with contours and cracks, printed at true size.</p>
+  <hr id="titleRule">
+  <div id="accAll"><button id="openAll" type="button">Open all</button><button id="closeAll" type="button">Close all</button></div>
   <div id="controls"></div>
+  <details open id="linesSec">
+    <summary>Elevation Normalization/Denormalization</summary>
+    <div class="btns"><button id="lineDraw">Draw line</button></div>
+    <label class="chk"><input type="checkbox" id="lineShow"> Show lines on the map</label>
+    <label class="chk"><input type="checkbox" id="lineOn"> Lines active (shape the terrain)</label>
+    <details class="info"><summary><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>How to draw lines</summary><div class="help"><p>Use Draw line, click the map to add points, then double-click or press Enter to finish (Esc cancels). Select a line to drag its points; Delete removes it. Lines show on screen only, never in PDFs or PNGs. Tiles a line touches are marked |.</p></div></details>
+    <div id="lineList"></div>
+  </details>
+  <details open id="pinsSec">
+    <summary>Pins</summary>
+    <div class="btns"><button id="pinAdd">Add pins</button></div>
+    <label class="chk"><input type="checkbox" id="pinShow"> Show pins on the map</label>
+    <details class="info"><summary><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>How to use pins</summary><div class="help"><p>Use Add pins, then click the map to drop a pin; it starts at the ground's elevation there, so type the elevation you want (above mean level). The terrain passes exactly through every pin and bends smoothly within its reach, leaving the rest of the map alone. Drag a pin to move it; select one and press Delete to remove it. Adjustment lines and the channel still shape the ground on top of pins. Pins show on screen only and never print.</p></div></details>
+    <div id="pinList"></div>
+  </details>
+  <details open id="statsSec">
+    <summary>Statistics</summary>
+    <details class="info"><summary><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About the slope classes</summary><div class="help"><p>Classes: Speight natural-log slope classes (Australian Soil and Land Survey Field Handbook). Includes the channel, adjustment lines, corner elevations and pins, at the current map scale.</p></div></details>
+    <div id="slopeStats"></div>
+  </details>
   <div id="printInfo"></div>
-  <details open>
+  <details open id="exportSec">
     <summary>Export and print</summary>
     <div class="btns">
-      <button class="pri" id="pdfPatterns">PDF: each pattern once</button>
-      <button id="pdfGrid">PDF: every grid tile</button>
+      <button class="pri" id="pdfGrid">PDF: every tile</button>
       <button id="pdfSel">PDF: selected tile</button>
       <button id="pngSel">PNG: selected tile</button>
     </div>
-    <div class="help"><p>Print the PDF at <b>Actual size</b> (100%, not Fit to page). The picture is exactly tile size; trim on the marks. Large tiles are split across sheets: trim each sheet at its join marks and butt them together on the board.</p></div>
-    <div class="btns"><button id="saveJson">Save layout</button><button id="loadJson">Load layout</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+    <details class="info"><summary><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Printing at true size</summary><div class="help"><p>Print the PDF at <b>Actual size</b> (100%, not Fit to page). The picture is exactly tile size; trim on the marks. Large tiles are split across sheets: trim each sheet at its join marks and butt them together on the board.</p></div></details>
+    <div class="btns" id="fileBtns"><button id="saveJson">Save terrain</button><button id="loadJson">Load terrain</button><input type="file" id="file" accept=".json,application/json" hidden></div>
   </details>
-  <details>
+  <details id="helpLabels">
     <summary>Reading the tile labels</summary>
     <div class="help">
-      <p>The letter is the pattern: A, B, C and so on are the unique terrain patterns shown in the strip under the map, and tiles with the same letter share the same terrain.</p>
-      <p>The code after it is how that copy is placed: no code is upright, FH is flipped left to right, FV is flipped top to bottom, R180 is turned 180°, and R90 or R270 (square tiles only) are quarter turns. In a physical set, "back" means you're using the mirrored side.</p>
-      <p>A ~ means the channel crosses that tile, so it carries map-specific terrain.</p>
+      <p>Each tile is named by its row and column: R2 C3 is the second row, third column, counted from the top left. Print and lay them out in that order.</p>
+      <p>A ~ means the channel crosses that tile, and a | means an adjustment line reaches it.</p>
+      <p>Italic labels in the map corners are corner elevations you set, and blue dots are elevation pins. All elevations are above mean level (AML). These show on screen only and never print.</p>
     </div>
   </details>
-  <details>
-    <summary>How the edges match</summary>
-    <div class="help">
-      <p>Every tile edge follows one shared elevation profile: one for the long edges, one for the short edges. Both profiles are mirror symmetric, so a contour leaving one tile enters its neighbour at the same height and position, even after a flip or a 180° turn. Square tiles can also turn 90°.</p>
-      <p>Inside the match band the terrain eases into that profile with zero slope across the seam, so contours cross seams cleanly. The interior is free, so every pattern looks different. Cracks stay inside each tile.</p>
-      <p>Physical set: each printed tile is used once, so Shuffle gives a new arrangement of the same cardboard. A printed tile can only turn 180°. Turn on mirrored backs and glue the mirrored print to the reverse (flip the board left to right first) to allow flips too.</p>
-      <p>Different tile sizes don't share edge profiles, so build each map from one size.</p>
-      <p>The channel is routed across the whole map and carved into the terrain, running downhill, so contours bend into V shapes pointing upstream where they cross it. It's tied to the current layout: shuffling keeps the route and re-carves whatever tiles now lie under it, and the tiles it crosses are specific to that map.</p>
-    </div>
-  </details>
-  <p class="sub" style="margin-top:14px">MIT License, © 2026 Jeff (ledlogic). <a href="LICENSE.txt">License</a></p>
+  <p class="sub" id="footer" style="margin-top:14px">Version <span id="appVersion"></span>. MIT License, © 2026 Jeff (ledlogic). <a href="LICENSE.txt">License</a> · <a href="https://github.com/ledlogic/arctic-terrain" target="_blank" rel="noopener">Source on GitHub</a></p>
 </aside>
 
 <main>
   <div id="top">
     <button class="pri" id="newMap">New map</button>
-    <button id="shuffle">Shuffle layout</button>
+    <button id="resetAll" title="Put every setting back to its default and remove all lines">Reset all</button>
     <label>Seed <input id="seed" type="number" inputmode="numeric"></label>
+    <span id="lineLinks"></span>
     <span id="status"></span>
+    <span id="mapTitle"></span>
   </div>
-  <div id="stage"><canvas id="view" aria-label="Tile grid preview"></canvas></div>
-  <div id="selbar">
-    <span id="selinfo">Click a tile to edit it</span>
-    <label>Pattern <select id="selPat"></select></label>
-    <button data-x="fh" title="Shortcut H">Flip H</button>
-    <button data-x="fv" title="Shortcut V">Flip V</button>
-    <button data-x="rot" id="rotBtn" title="Shortcut R">Rotate 180°</button>
-    <button data-x="reset">Upright</button>
-    <button id="regen">New terrain for this pattern</button>
-    <span id="selnote"></span>
+  <div id="stagewrap">
+    <div id="stage"><canvas id="view" aria-label="Tile grid preview"></canvas></div>
+    <div id="prog" hidden><progress id="pbar" max="1" value="0" aria-label="PDF progress"></progress><span id="ptext" aria-live="polite"></span></div>
+    <div id="hoverinfo" hidden></div>
+    <div id="busy" role="status"><span class="spin" aria-hidden="true"></span><span class="bt">Updating map…</span></div>
+    <div id="bottomleft"><div id="scalebar" aria-label="Map scale"></div><label id="infotoggle"><input type="checkbox" id="infoOn"> Info</label><button id="labelsBtn" type="button" aria-expanded="false" aria-controls="labelsPanel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Tile labels</button></div>
+    <div id="labelsPanel" role="dialog" aria-labelledby="labelsTitle" hidden><div class="lph"><b id="labelsTitle">Reading the tile labels</b><button id="labelsClose" type="button" aria-label="Close">×</button></div></div>
+    <div id="zoomctl" role="group" aria-label="Map zoom">
+      <button id="zoomIn" type="button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+      <button id="zoomOut" type="button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg></button>
+      <button id="zoomFit" type="button" aria-label="Fit the whole map" title="Fit the whole map"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <span id="zoomPct" aria-live="polite">100%</span>
+    </div>
   </div>
   <div id="lib"></div>
 </main>
@@ -74,7 +89,10 @@
 <script src="js/contours.js"></script>
 <script src="js/transforms.js"></script>
 <script src="js/channel.js"></script>
+<script src="js/lines.js"></script>
+<script src="js/pins.js"></script>
 <script src="js/drawing.js"></script>
+<script src="js/stats.js"></script>
 <script src="js/layout.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/files.js"></script>
