@@ -47,6 +47,7 @@ $('#appVersion').textContent=APP_VERSION;
 renderLineList();renderPinList();
 $('#c_selInfo').textContent='Click a tile on the map to select it; its border turns bright green and the status line above the map names it. A selected tile gets its own column in Statistics and can be exported alone with PDF: selected tile or PNG: selected tile. Click it again or press Esc to clear the selection.';
 $('#c_chanInfo').textContent='The channel is routed across the whole map and carved into the terrain, running downhill, so contours bend into V shapes pointing upstream where they cross it. It cuts through adjustment lines and pins, and the tiles it crosses are marked ~. Drag either square end along the map border to move it (+ is the high end, − the low end); each end is labelled with the channel floor elevation there. Choosing a route or New channel route sets random ends again.';
+$('#c_layerPlan').onclick=()=>saveFile(`${(S.mapName||'arctic-terrain').replace(/[^A-Za-z0-9 _.-]+/g,'').trim().replace(/ +/g,'-')||'arctic-terrain'}-layer-plan.txt`,new Blob([layerPlanText()],{type:'text/plain'}));
 $('#c_chanNew').onclick=()=>{L.chanSeed=(L.chanSeed||0)+1;if(S.chanRoute==='custom'){S.chanRoute=L.chanBaseRoute||'lr';syncControls()}L.chanEnds=null;redraw()};
 $('#c_chanRoute').addEventListener('change',()=>{if(S.chanRoute==='custom'){if(!L.chanEnds&&CH){L.chanBaseRoute=L.chanBaseRoute||'lr';L.chanEnds=CH.ends.map(p=>p.slice())}}else{L.chanEnds=null;L.chanBaseRoute=S.chanRoute}});
 let saved=null;try{saved=JSON.parse(localStorage.getItem('arcticTiles.v1'))}catch(e){}

@@ -48,24 +48,45 @@ function layerEstimate(){
  const major=S.interval*Math.max(1,Math.round(S.indexEvery)),b=BOARDS[S.layerBoard]||BOARDS.foam,boardM=b.t*S.scale;
  // height per board: one major contour by default, or set from the vertical exaggeration (board thickness at map scale / exaggeration)
  // as a vertical scale 1:N the stack is N times flatter than true, so each board stands for N board thicknesses of ground
- const step=S.layerVEOn?boardM*Math.max(1,S.layerVEN):major;
+ // rounded to a whole number of major contours, so every cut falls on a printed major contour (x.0 or x.5 m with the defaults)
+ const step=S.layerVEOn?Math.max(1,Math.round(boardM*Math.max(1,S.layerVEN)/major))*major:major;
  const ext=L.cells.map((_,i)=>{const g=tileGrid(i).g;let lo=Infinity,hi=-Infinity;for(const v of g){if(v<lo)lo=v;if(v>hi)hi=v}return[lo,hi]});
  const zmin=Math.min(...ext.map(e=>e[0])),zmax=Math.max(...ext.map(e=>e[1])),base=Math.floor(zmin/step+1e-9);
  // a tile needs boards from the map's base level up to the highest cut line that has ground above it on that tile;
  // boards at or below the tile's own lowest ground are full, uncut sheets (its base, and any that keep it level with its neighbours)
- const per=ext.map(([lo,hi])=>{const top=Math.ceil(hi/step-1e-9)-1,n=Math.max(1,top-base+1),full=Math.max(1,Math.min(n,Math.floor(lo/step+1e-9)-base+1));return{n,full}});
+ const per=ext.map(([lo,hi])=>{const top=Math.ceil(hi/step-1e-9)-1,n=Math.max(1,top-base+1),full=Math.max(1,Math.min(n,Math.floor(lo/step+1e-9)-base+1));
+  // board k (from the bottom) is the ground at or above (base+k-1) x step: full sheets first, then one board cut on each contour up to the top
+  const cuts=[];for(let k=full;k<n;k++)cuts.push((base+k)*step);return{n,full,cuts}});
  const total=per.reduce((a,p)=>a+p.n,0),full=per.reduce((a,p)=>a+p.full,0),mx=Math.max(...per.map(p=>p.n)),mn=Math.min(...per.map(p=>p.n));
  const o=planPanels(),pp=o.nc*o.nr;
  // vertical exaggeration: stack height compared with true height at the map scale = board thickness at map scale / height per board
- return LAYERS={key,r:{major,step,b,boardM,ve:boardM/step,levels:Math.ceil(zmax/step-1e-9)-base,zmin,zmax,base,total,full,mx,mn,pp,tiles:L.cells.length}}.r;
+ return LAYERS={key,r:{per,major,step,b,boardM,ve:boardM/step,levels:Math.ceil(zmax/step-1e-9)-base,zmin,zmax,base,total,full,mx,mn,pp,tiles:L.cells.length}}.r;
 }
 function updateLayerInfo(){
  for(const k of['layerVEN']){$('#c_'+k).disabled=!S.layerVEOn;$('#c_'+k).closest('.row').style.opacity=S.layerVEOn?'':'.45'}
  const el=$('#c_layerInfo');if(!el||!STATS.map)return;const r=layerEstimate(),ve=r.ve>=1?`${fmt(Math.round(r.ve*10)/10)}:1`:`1:${fmt(Math.round(10/r.ve)/10)}`;
- el.innerHTML=(S.layerVEOn?`<b>One board per ${lenTxt(r.step)} of height</b>, set by a <b>${ve} vertical scale</b> ${r.ve>0.99?'(true height)':`(the stack is ${fmt(Math.round(1/r.ve*10)/10)} times flatter than the ground)`}: a ${r.b.l} sheet is ${lenTxt(r.boardM)} at the map scale. Cuts fall every ${lenTxt(r.step)}, not on the major contours (${lenTxt(r.major)} apart).<br>`:
+ el.innerHTML=(S.layerVEOn?`<b>One board per ${lenTxt(r.step)} of height</b>, the nearest whole number of major contours to the chosen 1:${S.layerVEN}, so the stack's actual vertical scale is <b>${ve}</b> ${r.ve>0.99?'(about true height)':`(${fmt(Math.round(1/r.ve*10)/10)} times flatter than the ground)`}: a ${r.b.l} sheet is ${lenTxt(r.boardM)} at the map scale. Every cut falls on a printed major contour (every ${Math.round(r.step/r.major)} of them, ${lenTxt(r.major)} apart).<br>`:
    `<b>One board per major contour: ${lenTxt(r.major)}</b> (contour interval ${lenTxt(S.interval)} x every ${Math.max(1,Math.round(S.indexEvery))}). A ${r.b.l} sheet is ${lenTxt(r.boardM)} at the map scale, so the stack has a <b>${ve} vertical scale</b>${r.ve<0.95?' (flatter than true)':r.ve>1.05?' (taller than true)':' (about true height)'}. Check Set vertical scale to choose it instead.<br>`)+
   `The map spans ${elevNum(r.zmin)} to ${elevTxt(r.zmax)}, so it slices into ${r.levels} level${r.levels===1?'':'s'} of boards.<br>`+
   `<b>Boards: ${S.cols} x ${S.rows} tiles x ${r.mn===r.mx?r.mx:r.mn+' to '+r.mx} layer${r.mx===1?'':'s'} = ${r.total.toLocaleString()}</b>`+` (${r.full} of them full, uncut sheets: every tile's base board, plus any that keep low tiles level with their neighbours)`+`. `+
   `Tallest stack: ${r.mx} boards, ${fmt(Math.round(r.mx*r.b.t*1000)/1000)} in (${fmt(Math.round(r.mx*r.b.t*25.4*10)/10)} mm).`+
-  (r.pp>1?` Each board's print is split across ${r.pp} paper sheets, so ${(r.total*r.pp).toLocaleString()} printed pages.`:` One printed page per board: ${r.total.toLocaleString()} pages.`);
+  (r.pp>1?` Each board's print is split across ${r.pp} paper sheets, so ${(r.total*r.pp).toLocaleString()} printed pages.`:` One printed page per board: ${r.total.toLocaleString()} pages.`)+
+  // boards per tile, laid out like the map
+  `<table class="lyrs"><caption>Boards per tile</caption>`+Array.from({length:S.rows},(_,ri)=>'<tr>'+Array.from({length:S.cols},(_,ci)=>{const q=r.per[ri*S.cols+ci];return`<td><span>R${ri+1} C${ci+1}</span><b>${q.n}</b><i>${q.cuts.length?'top '+elevNum(q.cuts[q.cuts.length-1]):'flat'}</i></td>`}).join('')+'</tr>').join('')+'</table>';
+}
+
+// the layer plan as text: for each tile, its full sheets and the contour each cut board follows
+function layerPlanText(){
+ const r=layerEstimate(),u=un(),ve=r.ve>=1?`${fmt(Math.round(r.ve*10)/10)}:1`:`1:${fmt(Math.round(10/r.ve)/10)}`,L1=[];
+ L1.push(`${S.mapName||'Arctic terrain'}: layer plan (Arctic terrain tiles v${APP_VERSION}, seed ${S.seed})`);
+ L1.push(`Board: ${r.b.l}. One board per ${lenTxt(r.step)} of height, vertical scale ${ve}${S.layerVEOn?'':' (one board per major contour)'}.`);
+ L1.push(`Tiles: ${S.cols} x ${S.rows}, each ${fmt(S.tileW)} x ${fmt(S.tileH)} in. Total boards: ${r.total.toLocaleString()}, of which ${r.full} are full, uncut sheets.`);
+ L1.push('Stack each tile from the bottom: its full sheets first, then each cut board, cut along the listed contour (keep the side that is higher ground).','');
+ L1.push('Summary:');for(let ri=0;ri<S.rows;ri++)L1.push(Array.from({length:S.cols},(_,ci)=>`R${ri+1} C${ci+1}: ${r.per[ri*S.cols+ci].n}`).join('   '));L1.push('');
+ r.per.forEach((q,i)=>{L1.push(`R${Math.floor(i/S.cols)+1} C${i%S.cols+1}: ${q.n} board${q.n===1?'':'s'}`);
+  // mark the first (bottom) and last (top) layer of each tile
+  const tag=k=>k===1&&q.n===1?'  <- FIRST and LAST layer (bottom and top)':k===1?'  <- FIRST layer (bottom)':k===q.n?'  <- LAST layer (top)':'';
+  for(let k=1;k<=q.full;k++)L1.push(`  board ${k}: full sheet${tag(k)}`);
+  q.cuts.forEach((z,j)=>{const k=q.full+j+1;L1.push(`  board ${k}: cut on the ${elevNum(z)} ${u} AML contour${tag(k)}`)})});
+ return L1.join('\n')+'\n';
 }

@@ -9,7 +9,7 @@ A browser tool for designing printable arctic terrain tiles for tabletop gaming:
 - Crevices and fissures that taper to a point at both ends and swell and narrow along their length.
 - Colour presets (Arctic day, night maps in red or pink on black, blueprint, Packers gold on green, Vikings gold and white on purple, mono print) and an RGB picker for every colour, including the paper.
 - Optional gameplay crevasses: true-width chasms, sized in real metres, wide enough to matter for a miniature.
-- Map presets (gentle snowfield, wind-drift country, glacier valley, crevasse field, dry meltwater gully, highland plateau, flatland, pressure ridges) that set terrain, crevices and channel together, and a two-click Reset all.
+- Map presets (Arctic chasm 2026, gentle snowfield, wind-drift country, glacier valley, crevasse field, dry meltwater gully, highland plateau, flatland, pressure ridges) that set terrain, crevices and channel together, and a two-click Reset all.
 - One continuous terrain cut into tiles, each with one place on the map (R1 C1, R1 C2 and so on).
 - Corner elevations above mean level (AML) for any corner of the map, which raise, lower or tilt the whole map.
 - Elevation pins: click to pin an exact elevation anywhere, and the contours bend smoothly to pass through it.
@@ -31,7 +31,8 @@ The Map section at the top of the side panel holds New map, the Seed box, Reset 
 
 | Preset | Ground |
 |---|---|
-| Gentle snowfield | Broad, easy snow with a plain ice-flow channel and no crevices (the default). |
+| Arctic chasm 2026 | Gentle snow falling toward the bottom right, cut by a deep (1.4 m), steep-walled ice channel with labelled contours (the default). |
+| Gentle snowfield | Broad, easy snow with a plain ice-flow channel and no crevices. |
 | Wind-drift country | Long parallel drifts and hollows shaped by steady wind. |
 | Glacier valley | A wide U-shaped ice valley with crevasses and one gameplay crevasse per tile. |
 | Crevasse field | Moderate slopes cut by many crevasses, three of them wide enough to fall into on each tile. |
@@ -133,7 +134,7 @@ The whole map is generated as one continuous terrain and cut into tiles, so ever
 
 ## Elevations (map corners)
 
-The Elevations section has an elevation box for each corner of the map: top left, top right, bottom left and bottom right, in metres (or feet) AML. By default they are 300.5, 299.5, 300 and 299 m, so the map sits around 300 m AML with a slight fall toward the bottom right (about 1.3° across the map, little enough that even the Flatland preset stays nearly level); Reset all puts these back. Leave a box blank to leave that corner free. One set corner raises or lowers the whole map so that corner lands on its elevation; two or more set corners also tilt the map between them, and each set corner lands exactly on its value. Set corners are labelled on the map in italics, like (250 m AML), on screen only. After you touch a corner box, + (or =) raises it by 1 m, − lowers it by 1 m (hold Ctrl for 0.1 m steps; 1 ft and 0.1 ft in feet) and 0 clears it; an unset corner starts from the ground's current elevation there. If the corners tilt the map by more than a few degrees, the Statistics section says so.
+The Elevations section has an elevation box for each corner of the map: top left, top right, bottom left and bottom right, in metres (or feet) AML. By default they are 308, 300, 304.9 and 298 m AML, so the map falls toward the bottom right; Reset all puts these back. Leave a box blank to leave that corner free. One set corner raises or lowers the whole map so that corner lands on its elevation; two or more set corners also tilt the map between them, and each set corner lands exactly on its value. Set corners are labelled on the map in italics, like (250 m AML), on screen only. After you touch a corner box, + (or =) raises it by 1 m, − lowers it by 1 m (hold Ctrl for 0.1 m steps; 1 ft and 0.1 ft in feet) and 0 clears it; an unset corner starts from the ground's current elevation there. If the corners tilt the map by more than a few degrees, the Statistics section says so.
 
 ## Pins
 
@@ -206,7 +207,8 @@ For a three-dimensional stack, each board is one slice of the terrain, cut along
 
 - Height per board: the elevation between major contours, which is the contour interval times "Index contour every" (0.1 m x 5 = 0.5 m by default).
 - Vertical scale: how tall the stack is compared with the true height at the map scale, written 1:N where N is the height per board divided by board thickness at map scale. A 3/16 in foamboard is 0.28 m at 1.5 m per inch, so 0.5 m per board gives about 1:1.8 (flatter than true); a 1/8 in cardboard is 0.19 m, about 1:2.7.
-- Set vertical scale: check it and choose 1:1 (true height, the left end) up to 1:20 (the right end) to set the height per board instead, as board thickness at map scale times N. At 1:4, a 3/16 in foamboard sheet (0.28 m at the map scale) stands for 1.12 m of ground. Moving right makes the stack flatter, with fewer, taller slices and fewer boards. The cuts then fall at that spacing rather than on the major contours.
+- Boards per tile: a small table laid out like the map gives each tile's board count (R1 C1: 4, R1 C2: 3 and so on). Download layer plan (.txt) saves the full instructions: the same summary, then for every tile how many full sheets go at the bottom and which contour (elevation AML) each cut board follows, from the bottom up, listing every board and marking each tile's FIRST (bottom) and LAST (top) layer. Each table cell also shows the tile's top cut contour, or flat when the tile needs only full sheets.
+- Set vertical scale: check it and choose 1:1 (true height, the left end) up to 1:20 (the right end). The height per board is board thickness at map scale times N, rounded to the nearest whole number of major contours, so every cut falls on a printed major contour (x.0 or x.5 m with the default 0.1 m interval). For 1/8 in cardboard at 1:10 that is 1.875 m, rounded to 2.0 m, an actual vertical scale of about 1:10.7. Moving right makes the stack flatter, with fewer layers and boards.
 - Boards: tiles across x tiles down x layers per tile. Every tile's stack starts at the map's lowest major line, so stacks of neighbouring tiles stay level at the seams; a tile needs boards up to the highest major line with ground above it on that tile. Boards at or below a tile's own lowest ground are full, uncut sheets.
 - Tallest stack, in inches and millimetres, and the number of printed pages (more than one per board when a tile is split across paper sheets).
 
@@ -335,6 +337,26 @@ The scripts are plain (non-module) scripts that share top-level names, so the lo
 ## Versions
 
 The current version is shown at the foot of the side panel, written into every saved terrain file (`appVersion`) and printed in each PDF page's margin label. Each change bumps the version and adds an entry here.
+
+### 1.0.5 (2026-12-13)
+
+- Layered print cuts always fall on printed major contours: with Set vertical scale, the height per board is rounded to a whole number of major contours (cardboard at 1:10 gives 2.0 m per board).
+
+### 1.0.4 (2026-12-13)
+
+- Layer plan lists every board and marks each tile's first (bottom) and last (top) layer; the boards-per-tile table shows each tile's top cut contour.
+
+### 1.0.3 (2026-12-13)
+
+- Layered print defaults to 1/8 in cardboard at a 1:10 vertical scale.
+
+### 1.0.2 (2026-12-13)
+
+- Layered print: a boards-per-tile table laid out like the map, and Download layer plan (.txt) with each tile's full sheets and the contour each cut board follows.
+
+### 1.0.1 (2026-12-13)
+
+- New default map, Arctic chasm 2026: map name Arctic chasm 2026, corner elevations 308, 300, 304.9 and 298 m AML, contour labels on, a 2 m ice channel floor 1.4 m deep with 1 m walls and no floor tint, and layered print at a 1:2 vertical scale (1:10 on 1/8 in cardboard from 1.0.3). It is also the first map preset.
 
 ### 1.0.0 (2026-12-13)
 

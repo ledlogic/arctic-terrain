@@ -2,7 +2,7 @@
 /* settings */
 
 // app version: bump with every change and add a matching entry under Versions in README.md
-const APP_VERSION='1.0.0';
+const APP_VERSION='1.0.5';
 // lengths are stored in metres; shown in metres (Traveller) or feet (Pathfinder)
 const FT=0.3048;
 function uf(){return S.units==='ft'?1/FT:1}
@@ -15,12 +15,12 @@ function elevTxt(m){return elevNum(m)+' '+un()+' AML'}
 const $=s=>document.querySelector(s);
 const RESET_ICON='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L3 10"/></svg>';
 
-const DEF={units:'m',mapPreset:'snowfield',preset:'9.75x7.75',tileW:9.75,tileH:7.75,cols:4,rows:3,patterns:12,fixed:true,physical:false,backs:true,showSeams:false,showIds:true,tileEdges:true,mapName:'',showInfo:true,gridOn:false,gridSize:1,gridAlign:'map',showLines:true,linesOn:true,elevTL:300.5,elevTR:299.5,elevBL:300,elevBR:299,showPins:true,
+const DEF={units:'m',mapPreset:'chasm2026',preset:'9.75x7.75',tileW:9.75,tileH:7.75,cols:4,rows:3,patterns:12,fixed:true,physical:false,backs:true,showSeams:false,showIds:true,tileEdges:true,mapName:'Arctic chasm 2026',showInfo:true,gridOn:false,gridSize:1,gridAlign:'map',showLines:true,linesOn:true,elevTL:308,elevTR:300,elevBL:304.9,elevBR:298,showPins:true,
  scale:1.5,feature:7,relief:1,interval:0.1,indexEvery:5,warp:0.45,stretch:1.8,octaves:4,smooth:5,band:0.7,res:28,
  crackDensity:0,crevasses:true,hairlines:true,crackWidth:1,gapCount:0,gapWidth:0.6,gapAngleOn:false,gapAngleMin:30,gapAngleMax:60,
- palette:'day',paperColor:'#ffffff',contourColor:'#a9bed1',indexColor:'#7d98b1',crackColor:'#000000',haloColor:'#d3e3f0',shadowColor:'#9cb1c6',lineWeight:1,shade:0.3,tint:0.25,grain:0.12,labels:false,
- channel:true,chanStyle:'glacial',chanRoute:'lr',chanWidth:1.6,chanWall:1.8,chanDepth:0.6,chanMeander:0.5,chanWave:14,chanTint:0.5,chanBands:0,chanCrev:0,showChanEnds:true,
- layerBoard:'foam',layerVEOn:false,layerVEN:1,dpi:300,page:'letter',margin:0.2,cropMarks:true,printLabels:true,seed:20261212};
+ palette:'day',paperColor:'#ffffff',contourColor:'#a9bed1',indexColor:'#7d98b1',crackColor:'#000000',haloColor:'#d3e3f0',shadowColor:'#9cb1c6',lineWeight:1,shade:0.3,tint:0.25,grain:0.12,labels:true,
+ channel:true,chanStyle:'glacial',chanRoute:'lr',chanWidth:2,chanWall:1,chanDepth:1.4,chanMeander:0.5,chanWave:14,chanTint:0,chanBands:0,chanCrev:0,showChanEnds:true,
+ layerBoard:'card',layerVEOn:true,layerVEN:10,dpi:300,page:'letter',margin:0.2,cropMarks:true,printLabels:true,seed:20261212};
 const PAGES={letter:[8.5,11,'Letter 8.5 x 11'],legal:[8.5,14,'Legal 8.5 x 14'],tabloid:[11,17,'Tabloid 11 x 17'],superb:[13,19,'Super B 13 x 19'],a4:[8.27,11.69,'A4'],a3:[11.69,16.54,'A3'],a3p:[12.95,19.02,'A3+']};
 // colour presets: paper, contour, index contour, crack, crack halo, slope shadow
 const PALETTES={
@@ -33,7 +33,8 @@ const PALETTES={
  mono:{l:'Mono print',paperColor:'#ffffff',contourColor:'#a3a3a3',indexColor:'#5a5a5a',crackColor:'#000000',haloColor:'#e3e3e3',shadowColor:'#b3b3b3'}};
 // whole-map presets at Traveller scale (1.5 m per inch); each sets terrain, crevices and channel together
 const MAP_PRESETS={
- snowfield:{l:'Gentle snowfield',d:'Broad, easy snow with a plain ice-flow channel and no crevices. The default.',v:{relief:1,interval:0.1,indexEvery:5,feature:7,stretch:1.8,warp:0.45,octaves:4,smooth:5,crackDensity:0,crevasses:true,hairlines:true,gapCount:0,channel:true,chanStyle:'glacial',chanWidth:1.6,chanWall:1.8,chanDepth:0.6}},
+ chasm2026:{l:'Arctic chasm 2026',d:'Gentle snow falling toward the bottom right, cut by a deep, steep-walled ice channel with labelled contours. The default.',v:{relief:1,interval:0.1,indexEvery:5,feature:7,stretch:1.8,warp:0.45,octaves:4,smooth:5,crackDensity:0,crevasses:true,hairlines:true,gapCount:0,channel:true,chanStyle:'glacial',chanWidth:2,chanWall:1,chanDepth:1.4,chanTint:0,chanBands:0,chanCrev:0}},
+ snowfield:{l:'Gentle snowfield',d:'Broad, easy snow with a plain ice-flow channel and no crevices.',v:{relief:1,interval:0.1,indexEvery:5,feature:7,stretch:1.8,warp:0.45,octaves:4,smooth:5,crackDensity:0,crevasses:true,hairlines:true,gapCount:0,channel:true,chanStyle:'glacial',chanWidth:1.6,chanWall:1.8,chanDepth:0.6}},
  drifts:{l:'Wind-drift country',d:'Long parallel drifts and hollows shaped by steady wind.',v:{relief:1.2,interval:0.1,indexEvery:5,feature:5,stretch:3,warp:0.3,octaves:5,smooth:4,crackDensity:3,crevasses:true,hairlines:true,gapCount:0,channel:false}},
  glacier:{l:'Glacier valley',d:'A wide U-shaped ice valley with crevasses and one gameplay crevasse per tile.',v:{relief:2,interval:0.2,indexEvery:5,feature:7,stretch:1.8,warp:0.5,octaves:4,smooth:5,crackDensity:5,crevasses:true,hairlines:true,gapCount:1,gapWidth:0.6,channel:true,chanStyle:'glacial',chanWidth:2.5,chanWall:2.5,chanDepth:1.5}},
  crevasses:{l:'Crevasse field',d:'Moderate slopes cut by many crevasses, three of them wide enough to fall into on each tile.',v:{relief:1.5,interval:0.1,indexEvery:5,feature:6,stretch:1.8,warp:0.5,octaves:4,smooth:5,crackDensity:8,crevasses:true,hairlines:true,gapCount:3,gapWidth:0.7,channel:false}},
@@ -123,7 +124,8 @@ const CTRL=[
   {k:'layerBoard',l:'Board',t:'select',opts:[['card','1/8 in cardboard'],['foam','3/16 in foamboard']],a:'info'},
   {k:'layerVEOn',l:'Set vertical scale',t:'check',a:'info'},
   {k:'layerVEN',l:'Vertical scale',t:'range',min:1,max:20,step:1,pre:'1:',a:'info'},
-  {k:'layerInfo',t:'note'}]},
+  {k:'layerInfo',t:'note'},
+  {k:'layerPlan',l:'Download layer plan (.txt)',t:'btn'}]},
  {sec:'Print and export',items:[
   {k:'dpi',l:'Resolution',t:'select',num:true,opts:[[150,'150 dpi draft'],[200,'200 dpi'],[300,'300 dpi'],[400,'400 dpi'],[600,'600 dpi']],a:'info'},
   {k:'page',l:'Paper',t:'select',opts:Object.entries(PAGES).map(([k,v])=>[k,v[2]]),a:'info'},

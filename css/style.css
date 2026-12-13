@@ -180,3 +180,11 @@ details.info .help{margin:2px 0 8px}
 /* hover info: the highlighted contour's elevation, in the highlight orange */
 #hoverinfo .hlc{margin-top:2px;padding-top:3px;border-top:1px solid var(--line)}
 #hoverinfo .hlc b{width:auto;margin-right:5px;color:#d97800}
+
+/* layered print: boards per tile, laid out like the map */
+.lyrs{border-collapse:collapse;margin:8px 0 2px;font-size:12px}
+.lyrs caption{text-align:left;font-weight:600;margin-bottom:3px}
+.lyrs td{border:1px solid var(--line);padding:3px 6px;text-align:center;min-width:42px}
+.lyrs td span{display:block;color:var(--mut);font-size:10px}
+.lyrs td b{font-size:14px}
+.lyrs td i{display:block;font-style:normal;color:var(--mut);font-size:10px}
