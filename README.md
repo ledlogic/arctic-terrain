@@ -52,7 +52,7 @@ Type a name in Map name, in the Map section. It shows in bold at the right of th
 
 ## Tile edges
 
-"Show tile edges and names in green" in Tiles (on by default) outlines every tile on the map in green and turns the tile names green, so the seams where you'll cut and join the boards are easy to see. It shows on screen only; printed tiles are unchanged.
+"Show tile edges and names in green" in Tiles (on by default) outlines every tile on the map in a very soft green (the selected tile in a stronger green) and turns the tile names green, so the seams where you'll cut and join the boards are easy to see. It shows on screen only; printed tiles are unchanged.
 
 ## Square grid
 
@@ -62,7 +62,7 @@ The grid is continuous: lines fall at whole squares from the map's top-left corn
 
 ## Position readout
 
-As you move the pointer over the map, a small box beside it shows the name of the tile you're over, then x and y in metres, measured from the map's top-left corner with y running down the page, and z, the ground elevation in metres above mean level (AML) at that spot (including the channel, adjustment lines, corner elevations and pins, so it agrees with the contours). Beside x and y, in brackets, is the same position in inches on the printed map. It is on screen only, and the Info checkbox next to the scale bar in the bottom-left corner turns it on or off.
+As you move the pointer over the map, a small box beside it shows the name of the tile you're over, then x and y in metres, measured from the map's top-left corner with y running down the page, and z, the ground elevation in metres above mean level (AML) at that spot (including the channel, adjustment lines, corner elevations and pins, so it agrees with the contours). Beside x and y, in brackets, is the same position in inches on the printed map. It is on screen only, and the Hover info checkbox next to the scale bar in the bottom-left corner turns it on or off.
 
 ## Scale bar
 
@@ -329,6 +329,19 @@ The scripts are plain (non-module) scripts that share top-level names, so the lo
 ## Versions
 
 The current version is shown at the foot of the side panel, written into every saved terrain file (`appVersion`) and printed in each PDF page's margin label. Each change bumps the version and adds an entry here.
+
+### 0.9.3 (2026-12-12)
+
+- The bar above the map keeps a fixed height, so selecting a tile (and its status message) no longer pushes the map down.
+
+### 0.9.2 (2026-12-12)
+
+- Tile edges are a very soft green by default; the selected tile's border is a stronger green.
+
+### 0.9.1 (2026-12-12)
+
+- The selected tile keeps the same thin border as the other tile edges, in a brighter green, instead of a thicker blue outline.
+- The Info checkbox beside the scale bar is now labelled Hover info.
 
 ### 0.9 (2026-12-12)
 

@@ -68,13 +68,15 @@ function drawView(){
  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=gap?'#c9d3dc':S.paperColor;ctx.fillRect(0,0,totW*ppi,totH*ppi);view={ppi,gap,off:cv,dpr};
  L.cells.forEach((c,idx)=>{const r=Math.floor(idx/S.cols),k=idx%S.cols,ox=k*(W+gap)*ppi,oy=r*(H+gap)*ppi;renderTile(ctx,ox,oy,ppi,c.p,c.m,0.6/dpr*1.2,idx);
   if(S.showIds){const t=tileLabel(idx);ctx.font='600 12px system-ui,sans-serif';const tw=ctx.measureText(t).width;
-   ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(ox+5,oy+5,tw+10,18);ctx.fillStyle=S.tileEdges?'#137a36':'#34506b';ctx.fillText(t,ox+10,oy+18)}
-  if(idx===sel){ctx.strokeStyle='#3a78ad';ctx.lineWidth=3;ctx.strokeRect(ox+1.5,oy+1.5,W*ppi-3,H*ppi-3)}});
+   ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(ox+5,oy+5,tw+10,18);ctx.fillStyle=S.tileEdges?'#137a36':'#34506b';ctx.fillText(t,ox+10,oy+18)}});
  // tile edges in green (screen only, never printed)
- if(S.tileEdges){ctx.save();ctx.strokeStyle='#1d9a4a';ctx.lineWidth=1.5;ctx.beginPath();
+ if(S.tileEdges){ctx.save();ctx.strokeStyle='rgba(29,154,74,.28)';ctx.lineWidth=1.5;ctx.beginPath();
   for(let k=0;k<=S.cols;k++){const x=Math.min(Math.max(k*W*ppi,0.75),totW*ppi-0.75);ctx.moveTo(x,0);ctx.lineTo(x,totH*ppi)}
   for(let r=0;r<=S.rows;r++){const y=Math.min(Math.max(r*H*ppi,0.75),totH*ppi-0.75);ctx.moveTo(0,y);ctx.lineTo(totW*ppi,y)}
   ctx.stroke();ctx.restore()}
+ // the selected tile: the same 1.5 px border on the tile's own edges, in a brighter green, so nothing shifts
+ if(sel>=0){const k=sel%S.cols,r=Math.floor(sel/S.cols),cl=(v,m)=>Math.min(Math.max(v,0.75),m-0.75),x0=cl(k*W*ppi,totW*ppi),x1=cl((k+1)*W*ppi,totW*ppi),y0=cl(r*H*ppi,totH*ppi),y1=cl((r+1)*H*ppi,totH*ppi);
+  ctx.save();ctx.strokeStyle='#1fbf55';ctx.lineWidth=1.5;ctx.strokeRect(x0,y0,x1-x0,y1-y0);ctx.restore()}
  composeView();drawScaleBar(ppi);
 }
 // topo-style scale bar: alternating segments in metres sized to the current zoom, with ratio and contour interval

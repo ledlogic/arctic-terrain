@@ -42,7 +42,7 @@ $('#appVersion').textContent=APP_VERSION;
  // the tile-label guide lives in a pop-up beside the map instead of the side panel
  $('#labelsPanel').appendChild($('#helpLabels .help'));$('#helpLabels').remove()}
 renderLineList();renderPinList();
-$('#c_selInfo').textContent='Click a tile on the map to select it; it is outlined in blue and the status line above the map names it. A selected tile gets its own column in Statistics and can be exported alone with PDF: selected tile or PNG: selected tile. Click it again or press Esc to clear the selection.';
+$('#c_selInfo').textContent='Click a tile on the map to select it; its border turns bright green and the status line above the map names it. A selected tile gets its own column in Statistics and can be exported alone with PDF: selected tile or PNG: selected tile. Click it again or press Esc to clear the selection.';
 $('#c_chanInfo').textContent='The channel is routed across the whole map and carved into the terrain, running downhill, so contours bend into V shapes pointing upstream where they cross it. It cuts through adjustment lines and pins, and the tiles it crosses are marked ~. Drag either square end along the map border to move it (+ is the high end, − the low end); each end is labelled with the channel floor elevation there. Choosing a route or New channel route sets random ends again.';
 $('#c_chanNew').onclick=()=>{L.chanSeed=(L.chanSeed||0)+1;if(S.chanRoute==='custom'){S.chanRoute=L.chanBaseRoute||'lr';syncControls()}L.chanEnds=null;redraw()};
 $('#c_chanRoute').addEventListener('change',()=>{if(S.chanRoute==='custom'){if(!L.chanEnds&&CH){L.chanBaseRoute=L.chanBaseRoute||'lr';L.chanEnds=CH.ends.map(p=>p.slice())}}else{L.chanEnds=null;L.chanBaseRoute=S.chanRoute}});

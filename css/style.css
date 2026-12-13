@@ -179,3 +179,9 @@ details.info .help{margin:2px 0 8px}
 
 /* helper text under a control (Material style), e.g. the custom channel route */
 .hint2{margin:-4px 0 10px;font-size:12px;line-height:1.4;color:var(--acc)}
+
+/* the bar above the map keeps one fixed height, so status messages and the map name never move the map */
+#top{box-sizing:border-box;min-height:51px;flex-wrap:nowrap}
+#status{min-width:0;flex:1 1 auto;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lineLinks{flex-wrap:nowrap;overflow-x:auto;min-width:0}
+#mapTitle{flex:none}
